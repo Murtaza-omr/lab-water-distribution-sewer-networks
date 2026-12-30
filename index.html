@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mz-theme="network">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 70 — Water Distribution &amp; Wastewater Collection Networks Engineering Lab | مختبر هندسة شبكات توزيع المياه وشبكات الصرف الصحي — المطور مرتضى</title>
+<meta name="description" content="Interactive bilingual university lab: population and demand forecasting with simplified storage sizing, Hazen-Williams and Darcy-Weisbach/Colebrook pipe hydraulics, Hardy-Cross single loop, pump and elevated tank operating point with simplified NPSHa, chlorine decay and flushing, Manning gravity sewer partial flow, infiltration/inflow and lift-station wet well, strict CSV demand/pressure analysis. Educational only — simplified models labelled, not network design, not EPANET/SWMM, not code compliance, not construction. By المطور مرتضى / Developer Mortada.">
+<style>
+:root{--bg:#040a17;--bg2:#081426;--card:rgba(13,27,48,.78);--card2:rgba(17,36,63,.85);--line:rgba(56,189,248,.22);--txt:#e8f3ff;--mut:#9db8d6;--em:#34d399;--sky:#38bdf8;--vio:#a78bfa;--amber:#fbbf24;--red:#f87171;--r:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 600px at 85% -10%,rgba(56,189,248,.16),transparent 60%),radial-gradient(900px 550px at 5% 0%,rgba(167,139,250,.14),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2) 55%,#03070f);color:var(--txt);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65;overflow-x:hidden}
+#mzCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55}
+#mzGlow{position:fixed;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,.16),transparent 65%);pointer-events:none;z-index:0;transform:translate(-50%,-50%)}
+#mzScroll{position:fixed;top:0;inset-inline-start:0;height:4px;width:0;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio));z-index:60}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:14px 14px 90px}
+nav{position:sticky;top:8px;z-index:50;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(8,20,38,.82);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--line);border-radius:16px;padding:9px 12px;box-shadow:0 10px 34px rgba(0,0,0,.45)}
+nav .brand{font-weight:800;letter-spacing:.4px;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{color:var(--mut);text-decoration:none;font-size:.86rem;padding:4px 9px;border-radius:999px;border:1px solid transparent}
+nav a:hover{color:var(--txt);border-color:var(--line);background:rgba(56,189,248,.08)}
+#langBtn{margin-inline-start:auto;cursor:pointer;border:1px solid var(--line);background:linear-gradient(90deg,rgba(52,211,153,.18),rgba(56,189,248,.18));color:var(--txt);border-radius:999px;padding:6px 16px;font-weight:700}
+.hero{position:relative;margin-top:16px;border-radius:24px;padding:2px;background:conic-gradient(from var(--mz-ang,0deg),var(--em),var(--sky),var(--vio),var(--em));animation:mzspin 9s linear infinite}
+@property --mz-ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes mzspin{to{--mz-ang:360deg}}
+.hero-in{background:rgba(6,15,30,.94);border-radius:22px;padding:22px 20px 16px;overflow:hidden}
+.lab-tag{display:inline-block;font-size:.8rem;font-weight:800;letter-spacing:1.5px;color:#06281c;background:linear-gradient(90deg,var(--em),var(--sky));border-radius:999px;padding:3px 14px}
+h1{margin:10px 0 4px;font-size:clamp(1.7rem,5.4vw,3rem);line-height:1.25;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio),var(--em));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mzflow 7s linear infinite;filter:drop-shadow(0 0 14px rgba(56,189,248,.25))}
+@keyframes mzflow{to{background-position:220% 0}}
+.sub{color:var(--mut);margin:2px 0 8px;font-size:1.02rem}
+.credit{font-weight:800}.credit .dev{color:var(--em)}
+#heroCanvas{width:100%;height:300px;display:block;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(10,25,47,.9),rgba(5,12,24,.95));margin-top:12px}
+.notice{margin-top:14px;border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);border-radius:14px;padding:10px 14px;font-size:.93rem}
+section{scroll-margin-top:110px;margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;backdrop-filter:blur(12px) saturate(1.3);box-shadow:0 14px 40px rgba(0,0,0,.4);position:relative;overflow:hidden}
+section::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio),var(--em));background-size:220% 100%;animation:mzflow 6s linear infinite}
+h2{margin:0 0 6px;font-size:1.35rem}
+h2 .n{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--em),var(--sky));color:#04263a;font-size:1rem;margin-inline-end:8px;vertical-align:middle;animation:mzpulse 2.6s ease-in-out infinite}
+@keyframes mzpulse{0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}50%{box-shadow:0 0 0 9px rgba(52,211,153,0)}}
+.lead{color:var(--mut);margin:4px 0 12px}
+.tag{display:inline-block;font-size:.74rem;font-weight:800;color:#3a2a02;background:var(--amber);border-radius:999px;padding:1px 10px;vertical-align:middle}
+.tag.edu{background:var(--vio);color:#1d103d}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin-top:14px}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:12px 13px;position:relative;overflow:hidden;animation:mzglow 3.4s ease-in-out infinite}
+.kpi:nth-child(3n){animation-delay:.7s}.kpi:nth-child(3n+1){animation-delay:1.3s}
+@keyframes mzglow{0%,100%{box-shadow:0 0 0 rgba(56,189,248,0)}50%{box-shadow:0 0 18px rgba(56,189,248,.28)}}
+.kpi::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio));background-size:220% 100%;animation:mzflow 5s linear infinite}
+.kpi .kl{font-size:.8rem;color:var(--mut)}
+.kpi .kv{overflow-wrap:anywhere;font-size:1.42rem;font-weight:900;background:linear-gradient(90deg,#a7f3d0,var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent;direction:ltr;text-align:start}
+.kpi .ku{font-size:.78rem;color:var(--mut);direction:ltr;text-align:start}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin:12px 0}
+.f label{display:block;font-size:.83rem;color:var(--mut);margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;background:rgba(4,12,24,.85);border:1px solid var(--line);border-radius:11px;color:var(--txt);padding:9px 11px;font-size:1rem;direction:ltr;text-align:start}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--sky);border-color:transparent}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:9px;margin-top:10px}
+.rrow{background:rgba(6,16,32,.75);border:1px solid rgba(56,189,248,.14);border-radius:12px;padding:9px 12px}
+.rrow .rl{font-size:.8rem;color:var(--mut)}
+.rrow .rv{font-size:1.16rem;font-weight:800;color:#c9f7e3;direction:ltr;text-align:start;word-break:break-word}
+.rrow .rv small{color:var(--mut);font-weight:600}
+html[lang="en"] .eq-ar{display:none}html[lang="ar"] .eq-en{display:none}.eq{direction:ltr;text-align:left;background:rgba(4,12,24,.8);border:1px dashed rgba(167,139,250,.4);border-radius:12px;padding:10px 14px;font-family:Consolas,monospace;font-size:.86rem;color:#d8ccff;margin-top:12px;overflow-x:auto;white-space:pre-wrap}
+.warn{display:none;margin-top:11px;border:1px solid rgba(248,113,113,.55);background:rgba(248,113,113,.1);border-radius:12px;padding:9px 13px;font-size:.92rem}
+.warn.on{display:block}
+.err{display:none;margin-top:11px;border:1px solid rgba(251,191,36,.6);background:rgba(251,191,36,.1);border-radius:12px;padding:9px 13px;font-size:.92rem}
+.err.on{display:block}
+canvas.chart{width:100%;height:230px;display:block;margin-top:13px;background:rgba(4,12,24,.7);border:1px solid rgba(56,189,248,.16);border-radius:14px}
+.btn{cursor:pointer;border:0;border-radius:999px;padding:10px 20px;font-weight:800;color:#04263a;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio));background-size:200% 100%;animation:mzflow 5s linear infinite;position:relative;overflow:hidden;margin:4px 2px}
+.btn.ghost{background:rgba(56,189,248,.12);color:var(--txt);border:1px solid var(--line);animation:none}
+label.btn{display:inline-block;min-height:44px;line-height:1.4;text-align:center;vertical-align:middle}
+label.btn:focus-within{outline:3px solid var(--sky);outline-offset:2px}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:mzshine 3.6s ease-in-out infinite}
+@keyframes mzshine{0%,55%{left:-60%}85%,100%{left:120%}}
+.log{background:rgba(4,12,24,.8);border:1px solid rgba(56,189,248,.16);border-radius:12px;padding:10px 14px;font-size:.86rem;color:var(--mut);max-height:150px;overflow:auto;margin-top:12px}
+.log div{border-bottom:1px dashed rgba(56,189,248,.12);padding:3px 0}
+.tblwrap{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:.88rem;direction:ltr}
+th,td{border:1px solid rgba(56,189,248,.18);padding:6px 9px;text-align:end;white-space:nowrap}
+th{background:rgba(56,189,248,.12);color:#c9f7e3}
+footer{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;text-align:center}
+footer a{color:var(--sky);text-decoration:none;font-weight:700}
+.refs{font-size:.9rem;color:var(--mut)}
+.refs li{margin:4px 0}
+textarea.csv{width:100%;min-height:150px;background:rgba(4,12,24,.85);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:11px;font-family:Consolas,monospace;font-size:16px;direction:ltr;text-align:left}
+#sabBtn{position:fixed;bottom:18px;inset-inline-end:18px;width:66px;height:66px;border-radius:50%;border:0;cursor:pointer;z-index:80;background:radial-gradient(circle at 32% 28%,#ffb3ab,#ef4444 45%,#991b1b 90%);box-shadow:0 10px 28px rgba(239,68,68,.5),inset 0 -8px 16px rgba(0,0,0,.35);animation:sabbob 3s ease-in-out infinite}
+@keyframes sabbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#sabBtn .eye{position:absolute;top:22px;width:15px;height:19px;background:#fff;border-radius:50%;overflow:hidden}
+#sabBtn .eye.l{left:15px}#sabBtn .eye.r{right:15px}
+#sabBtn .pupil{position:absolute;width:7px;height:9px;background:#111827;border-radius:50%;left:4px;top:5px}
+#sabPanel{position:fixed;bottom:96px;inset-inline-end:16px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100dvh - 130px));display:none;flex-direction:column;background:rgba(8,20,38,.97);border:1px solid var(--line);border-radius:20px;z-index:81;box-shadow:0 24px 60px rgba(0,0,0,.6);overflow:hidden}
+#sabPanel.on{display:flex}
+.sab-head{display:flex;align-items:center;gap:10px;padding:13px 16px;background:linear-gradient(90deg,rgba(239,68,68,.22),rgba(56,189,248,.16));font-weight:900}
+.sab-head button{margin-inline-start:auto;background:none;border:0;color:var(--txt);font-size:1.15rem;cursor:pointer;min-width:44px;min-height:44px}
+#sabMsgs{padding:13px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:88%;padding:9px 13px;border-radius:15px;font-size:.93rem;white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext}
+.msg.bot{background:rgba(56,189,248,.13);border:1px solid rgba(56,189,248,.25);align-self:flex-start}
+.msg.me{background:rgba(52,211,153,.16);border:1px solid rgba(52,211,153,.3);align-self:flex-end}
+.quick{display:flex;flex-wrap:wrap;gap:6px;padding:0 13px 9px}
+.quick button{cursor:pointer;border:1px solid var(--line);background:rgba(56,189,248,.1);color:var(--txt);border-radius:999px;padding:5px 12px;font-size:.82rem}
+.sab-in{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line)}
+.sab-in input{font-size:16px;flex:1;background:rgba(4,12,24,.9);border:1px solid var(--line);border-radius:999px;color:var(--txt);padding:10px 15px;min-width:0}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:640px){nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav a{white-space:nowrap}section,nav{backdrop-filter:none;-webkit-backdrop-filter:none}.btn{min-height:44px}.f input{min-height:44px}.quick button{min-height:44px;padding:10px 14px}footer a{display:inline-block;padding:10px 4px}#heroCanvas{height:190px}section{padding:15px;scroll-margin-top:84px}.kpi .kv{font-size:1.22rem}nav{gap:5px;padding:7px 9px}nav .brand{display:none}nav a{font-size:.8rem;padding:8px 10px;min-height:44px;display:inline-flex;align-items:center}#langBtn{min-height:44px;order:-1;flex:none}.fields{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}.res{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}#mzCanvas,#mzGlow{display:none}}
+</style>
+</head>
+<body>
+<div id="mzScroll"></div><canvas id="mzCanvas" aria-hidden="true"></canvas><div id="mzGlow" aria-hidden="true"></div>
+<div class="wrap">
+<nav aria-label="LAB 70"><span class="brand">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS</span>
+<a href="#dashboard" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</a>
+<a href="#m1" data-ar="الطلب والخزن" data-en="Demand &amp; storage">الطلب والخزن</a>
+<a href="#m2" data-ar="الأنابيب" data-en="Pipes">الأنابيب</a>
+<a href="#m3" data-ar="هاردي–كروس" data-en="Hardy–Cross">هاردي–كروس</a>
+<a href="#m4" data-ar="المضخة والخزان" data-en="Pump &amp; tank">المضخة والخزان</a>
+<a href="#m5" data-ar="الكلور" data-en="Chlorine">الكلور</a>
+<a href="#m6" data-ar="المجاري" data-en="Sewer">المجاري</a>
+<a href="#m7" data-ar="التسرّب والرفع" data-en="I/I &amp; lift">التسرّب والرفع</a>
+<a href="#m8" data-ar="CSV صارم" data-en="Strict CSV">CSV صارم</a>
+<button id="langBtn" type="button">English</button></nav>
+<header class="hero"><div class="hero-in">
+<span class="lab-tag">LAB 70 · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS</span>
+<h1 data-ar="مختبر هندسة شبكات توزيع المياه وشبكات الصرف الصحي" data-en="Water Distribution &amp; Wastewater Collection Networks Engineering Lab">مختبر هندسة شبكات توزيع المياه وشبكات الصرف الصحي</h1>
+<p class="sub" data-ar="تنبؤ سكاني وطلب وخزن مبسّط، هيدروليك أنابيب Hazen–Williams وDarcy–Weisbach/Colebrook، حلقة Hardy–Cross واحدة، مضخة وخزان مرتفع وNPSHa مبسّط، اضمحلال كلور وغسل، جريان جزئي بمجاري الجاذبية Manning، تسرّب/دخول I/I وبئر رطب لمحطة رفع، وCSV طلب/ضغط صارم — حسابات حية من مدخلاتك." data-en="Population, demand and simplified storage; Hazen–Williams and Darcy–Weisbach/Colebrook pipe hydraulics; a single Hardy–Cross loop; pump, elevated tank and simplified NPSHa; chlorine decay and flushing; Manning gravity-sewer partial flow; infiltration/inflow (I/I) and a lift-station wet well; and strict demand/pressure CSV — live calculations from your inputs.">تنبؤ سكاني وطلب وخزن مبسّط، هيدروليك أنابيب Hazen–Williams وDarcy–Weisbach/Colebrook، حلقة Hardy–Cross واحدة، مضخة وخزان مرتفع وNPSHa مبسّط، اضمحلال كلور وغسل، جريان جزئي بمجاري الجاذبية Manning، تسرّب/دخول I/I وبئر رطب لمحطة رفع، وCSV طلب/ضغط صارم — حسابات حية من مدخلاتك.</p>
+<p class="credit"><span data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada">المطور مرتضى / Developer Mortada</span> · <span class="dev">Developer: MURTAZA</span></p>
+<canvas id="heroCanvas" role="img" aria-label="مشهد متحرك لخزان مرتفع وشبكة أنابيب ومجرى صرف" data-aria-ar="مشهد متحرك لخزان مرتفع وشبكة أنابيب ومجرى صرف" data-aria-en="Animated elevated tank, pipe network and sewer scene"></canvas>
+<div class="notice"><strong data-ar="تعليمي فقط:" data-en="Educational only:">تعليمي فقط:</strong> <span data-ar="هذا المختبر ليس تصميم شبكة ولا بديلاً عن EPANET/SWMM ولا مطابقة كود ولا إنشاء، ولا بديلاً عن مهندس مرخّص وبيانات موقع حقيقية. كل نموذج مبسّط موسوم صراحة داخل قسمه بالعربي والإنجليزي، والعيّنة الاصطناعية موسومة." data-en="This lab is not network design, not a substitute for EPANET/SWMM, not code compliance and not construction, and not a substitute for a licensed engineer and real site data. Every simplified model is explicitly labelled in its section in both languages, and the synthetic sample is labelled.">هذا المختبر ليس تصميم شبكة ولا بديلاً عن EPANET/SWMM ولا مطابقة كود ولا إنشاء، ولا بديلاً عن مهندس مرخّص وبيانات موقع حقيقية. كل نموذج مبسّط موسوم صراحة داخل قسمه بالعربي والإنجليزي، والعيّنة الاصطناعية موسومة.</span></div>
+</div></header>
+<section id="dashboard">
+<h2><span class="n">◈</span><span data-ar="لوحة التحكم الحية — 14 مؤشراً محسوباً" data-en="Live dashboard — 14 computed KPIs">لوحة التحكم الحية — 14 مؤشراً محسوباً</span></h2>
+<p class="lead"><span class="tag edu" data-ar="تعليمي — نماذج مبسّطة موسومة في أقسامها" data-en="Educational — simplified models labelled in their sections">تعليمي — نماذج مبسّطة موسومة في أقسامها</span></p>
+<p class="lead" data-ar="كل مؤشر محسوب لحظياً من مدخلات الأقسام أدناه؛ غيّر قيمة مرتبطة وستتحدث اللوحة والرسوم فوراً." data-en="Every KPI is computed live from the section inputs below; change a linked input and the dashboard and charts update immediately.">كل مؤشر محسوب لحظياً من مدخلات الأقسام أدناه؛ غيّر قيمة مرتبطة وستتحدث اللوحة والرسوم فوراً.</p>
+<div class="err" id="invalidBanner" role="alert"></div>
+<div class="kpis" id="kpiGrid"></div>
+<canvas class="chart" id="chartDash" role="img" aria-label="رسم مكونات الطلب" data-aria-ar="رسم مكونات الطلب" data-aria-en="Demand components chart"></canvas>
+<canvas class="chart" id="chartPump" role="img" aria-label="رسم منحنى المضخة ومنحنى النظام" data-aria-ar="رسم منحنى المضخة ومنحنى النظام" data-aria-en="Pump curve and system curve chart"></canvas>
+<div style="margin-top:12px">
+<button class="btn" id="expCsv" type="button" data-ar="تصدير CSV" data-en="Export CSV">تصدير CSV</button>
+<button class="btn" id="expJson" type="button" data-ar="تصدير JSON" data-en="Export JSON">تصدير JSON</button>
+<span id="exportStatus" role="status"></span></div>
+<div class="log" id="eventLog" role="log" aria-label="سجل الأحداث" data-aria-ar="سجل الأحداث" data-aria-en="Event log"></div>
+</section>
+<section id="m1"><h2><span class="n">1</span><span data-ar="الطلب والخزن: نمو سكاني هندسي ومكونات خزن مبسّطة" data-en="Demand &amp; storage: geometric growth, simplified storage components">الطلب والخزن: نمو سكاني هندسي ومكونات خزن مبسّطة</span></h2>
+<p class="lead"><span data-ar="نمو هندسي P=P₀(1+r)ⁿ، طلب متوسط وأقصى يوم وذروة ساعة بعوامل تدخلها أنت، وتدفق حريق تدخله أنت (تعليمي — ليس قيمة كود). مكونات الخزن (موازنة/حريق/طوارئ) تحجيم تعليمي مبسّط — ليس معيار تصميم." data-en="Geometric growth P=P₀(1+r)ⁿ, average / max-day / peak-hour demand from factors you enter, and a fire flow you enter (educational — not a code value). Storage components (equalization / fire / emergency) are simplified educational sizing — not a design standard.">نمو هندسي P=P₀(1+r)ⁿ، طلب متوسط وأقصى يوم وذروة ساعة بعوامل تدخلها أنت، وتدفق حريق تدخله أنت (تعليمي — ليس قيمة كود). مكونات الخزن (موازنة/حريق/طوارئ) تحجيم تعليمي مبسّط — ليس معيار تصميم.</span> <span class="tag" data-ar="خزن مبسّط — ليس معيار تصميم" data-en="Simplified storage — not a design standard">خزن مبسّط — ليس معيار تصميم</span></p>
+<div class="fields" id="f1"></div><div class="res" id="r1"></div><div class="warn" id="warn1" role="alert"></div>
+<div class="eq eq-ar">P = P₀(1+r)ⁿ · Qavg = P·q/86400 [L/s] · Qmaxday = Qavg·fMD · Qpeak = Qavg·fPH
+Veq = feq·Vmaxday · Vfire = Qfire·tfire · Vem = fem·Vmaxday · Vtotal = Veq+Vfire+Vem  (تحجيم تعليمي مبسّط)</div>
+<div class="eq eq-en">P = P₀(1+r)ⁿ · Qavg = P·q/86400 [L/s] · Qmaxday = Qavg·fMD · Qpeak = Qavg·fPH
+Veq = feq·Vmaxday · Vfire = Qfire·tfire · Vem = fem·Vmaxday · Vtotal = Veq+Vfire+Vem  (simplified educational sizing)</div>
+</section>
+
+<section id="m2"><h2><span class="n">2</span><span data-ar="هيدروليك أنبوب: Hazen–Williams وDarcy–Weisbach/Colebrook" data-en="Pipe hydraulics: Hazen–Williams &amp; Darcy–Weisbach/Colebrook">هيدروليك أنبوب: Hazen–Williams وDarcy–Weisbach/Colebrook</span></h2>
+<p class="lead" data-ar="سرعة وفقد رأس بالطريقتين (معامل احتكاك Colebrook تكراري من الخشونة واللزوجة اللتين تدخلهما) وضغط أسفل الأنبوب من منسوب خط الطاقة الهيدروليكي أعلى الأنبوب ومنسوب الأرض أسفله. وحدات SI: Q بالمتر المكعب/ثانية وD بالمتر." data-en="Velocity and head loss by both methods (iterative Colebrook friction from the roughness and viscosity you enter) and downstream pressure from the upstream hydraulic grade line and downstream ground elevation. SI units: Q in m³/s, D in m.">سرعة وفقد رأس بالطريقتين (معامل احتكاك Colebrook تكراري من الخشونة واللزوجة اللتين تدخلهما) وضغط أسفل الأنبوب من منسوب خط الطاقة الهيدروليكي أعلى الأنبوب ومنسوب الأرض أسفله. وحدات SI: Q بالمتر المكعب/ثانية وD بالمتر.</p>
+<div class="fields" id="f2"></div><div class="res" id="r2"></div><div class="warn" id="warn2" role="alert"></div>
+<canvas class="chart" id="chart2" role="img" aria-label="رسم فقد الرأس مقابل التدفق" data-aria-ar="رسم فقد الرأس مقابل التدفق" data-aria-en="Head loss versus flow chart"></canvas>
+<div class="eq eq-ar">HW: hf = 10.67·L·Q^1.852/(C^1.852·D^4.87) · DW: hf = f·(L/D)·V²/(2g)
+Colebrook: 1/√f = −2·log₁₀(ε/(3.7D) + 2.51/(Re·√f)) · pdown = ρg(HGLup − hf,DW − zdown)</div>
+<div class="eq eq-en">HW: hf = 10.67·L·Q^1.852/(C^1.852·D^4.87) · DW: hf = f·(L/D)·V²/(2g)
+Colebrook: 1/√f = −2·log₁₀(ε/(3.7D) + 2.51/(Re·√f)) · pdown = ρg(HGLup − hf,DW − zdown)</div>
+</section>
+
+<section id="m3"><h2><span class="n">3</span><span data-ar="حلقة Hardy–Cross واحدة (4 أنابيب)" data-en="Hardy–Cross single loop (4 pipes)">حلقة Hardy–Cross واحدة (4 أنابيب)</span></h2>
+<p class="lead"><span data-ar="اتفاق الإشارة: التدفق الموجب باتجاه عقارب الساعة A→B→C→D→A، وفقد الرأس الموقّع h=r·|Q|^0.852·Q بصيغة Hazen–Williams. التدفقات الابتدائية تحقق الاستمرارية: طلب B يساوي Q₁−Q₂، وطلب C يساوي Q₂−Q₃، وطلب D يساوي Q₃−Q₄، والتغذية عند A تساوي Q₁−Q₄؛ التصحيح نفسه يضاف لكل الأنابيب فيحفظ الاستمرارية. عدّل L وD وC والتدفقات الابتدائية؛ إذا كسر تعديلك الاستمرارية يظهر تحذير صريح." data-en="Sign convention: positive flow is clockwise A→B→C→D→A, signed head loss h=r·|Q|^0.852·Q (Hazen–Williams form). Initial flows satisfy continuity: demand at B is Q₁−Q₂, at C is Q₂−Q₃, at D is Q₃−Q₄, supply at A is Q₁−Q₄; the same correction is added to every pipe, preserving continuity. Edit L, D, C and initial flows; if your edit breaks continuity an explicit warning appears.">اتفاق الإشارة: التدفق الموجب باتجاه عقارب الساعة A→B→C→D→A، وفقد الرأس الموقّع h=r·|Q|^0.852·Q بصيغة Hazen–Williams. التدفقات الابتدائية تحقق الاستمرارية: طلب B يساوي Q₁−Q₂، وطلب C يساوي Q₂−Q₃، وطلب D يساوي Q₃−Q₄، والتغذية عند A تساوي Q₁−Q₄؛ التصحيح نفسه يضاف لكل الأنابيب فيحفظ الاستمرارية. عدّل L وD وC والتدفقات الابتدائية؛ إذا كسر تعديلك الاستمرارية يظهر تحذير صريح.</span></p>
+<div class="fields" id="f3"></div><div class="res" id="r3"></div><div class="warn" id="warn3" role="alert"></div>
+<div class="tblwrap"><table id="hcTable" aria-label="تكرارات Hardy–Cross" data-aria-ar="تكرارات Hardy–Cross" data-aria-en="Hardy–Cross iterations"></table></div>
+<div class="eq eq-ar">r = 10.67·L/(C^1.852·D^4.87) · ΔQ = −Σh / (1.852·Σ|h/Q|) · التكرار حتى |Σh| صغير (حارس مشتقة عند Q=0)</div>
+<div class="eq eq-en">r = 10.67·L/(C^1.852·D^4.87) · ΔQ = −Σh / (1.852·Σ|h/Q|) · iterate until |Σh| is small (zero-flow derivative guard)</div>
+</section>
+
+<section id="m4"><h2><span class="n">4</span><span data-ar="مضخة وخزان مرتفع: نقطة تشغيل وقدرة وNPSHa مبسّط" data-en="Pump &amp; elevated tank: operating point, power, simplified NPSHa">مضخة وخزان مرتفع: نقطة تشغيل وقدرة وNPSHa مبسّط</span></h2>
+<p class="lead"><span data-ar="منحنى مضخة H=H₀−aQ² ومنحنى نظام H=Hstatic+KQ²؛ نقطة التشغيل تحليلياً، وإذا لم يتقاطعا تظهر حالة صريحة بلا نقطة وهمية. NPSHa مبسّط تعليمياً. زمن ملء/تفريغ الخزان من الحجم وصافي المعدل، مع حالة «لن يمتلئ أبداً» الصريحة." data-en="Pump curve H=H₀−aQ² and system curve H=Hstatic+KQ²; the operating point is solved analytically, and if they never intersect an explicit no-intersection state is shown instead of a fake point. NPSHa is simplified/educational. Tank fill/drain time from volume and net rate, with an honest never-fills state.">منحنى مضخة H=H₀−aQ² ومنحنى نظام H=Hstatic+KQ²؛ نقطة التشغيل تحليلياً، وإذا لم يتقاطعا تظهر حالة صريحة بلا نقطة وهمية. NPSHa مبسّط تعليمياً. زمن ملء/تفريغ الخزان من الحجم وصافي المعدل، مع حالة «لن يمتلئ أبداً» الصريحة.</span> <span class="tag" data-ar="NPSHa مبسّط تعليمياً" data-en="Simplified educational NPSHa">NPSHa مبسّط تعليمياً</span></p>
+<div class="fields" id="f4"></div><div class="res" id="r4"></div><div class="warn" id="warn4" role="alert"></div>
+<div class="eq eq-ar">Qop = √((H₀−Hstatic)/(a+K)) إذا H₀&gt;Hstatic · Phyd = ρgQH · Pshaft = Phyd/η
+NPSHa ≈ Hatm − Hvap − Hlift − hsuction (مبسّط) · tfill = V/(Qin−Qout) إذا Qin&gt;Qout وإلا لن يمتلئ أبداً</div>
+<div class="eq eq-en">Qop = √((H₀−Hstatic)/(a+K)) if H₀&gt;Hstatic · Phyd = ρgQH · Pshaft = Phyd/η
+NPSHa ≈ Hatm − Hvap − Hlift − hsuction (simplified) · tfill = V/(Qin−Qout) if Qin&gt;Qout, otherwise it never fills</div>
+</section>
+
+<section id="m5"><h2><span class="n">5</span><span data-ar="اضمحلال الكلور والغسل" data-en="Chlorine decay &amp; flushing">اضمحلال الكلور والغسل</span></h2>
+<p class="lead"><span data-ar="اضمحلال درجة أولى C=C₀·e^(−kt) مع تصحيح حرارة θ^(T−20) تعليمياً، وزمن بقاء من حجم الأنبوب/التدفق، وحاصل CT تعليمي — ليس اعتماد تطهير (disinfection credit). الغسل: حجم وزمن عند سرعة هدف لعدد أحجام أنبوب تدخله." data-en="First-order decay C=C₀·e^(−kt) with educational temperature correction θ^(T−20), residence time from pipe volume/flow, and an educational CT product — NOT disinfection credit. Flushing: volume and time at a target velocity for a number of pipe volumes you enter.">اضمحلال درجة أولى C=C₀·e^(−kt) مع تصحيح حرارة θ^(T−20) تعليمياً، وزمن بقاء من حجم الأنبوب/التدفق، وحاصل CT تعليمي — ليس اعتماد تطهير (disinfection credit). الغسل: حجم وزمن عند سرعة هدف لعدد أحجام أنبوب تدخله.</span> <span class="tag" data-ar="CT ليس اعتماد تطهير" data-en="CT is NOT disinfection credit">CT ليس اعتماد تطهير</span></p>
+<div class="fields" id="f5"></div><div class="res" id="r5"></div><div class="warn" id="warn5" role="alert"></div>
+<div class="eq eq-ar">kT = k₂₀·θ^(T−20) · t = (πD²/4·L)/Q · C = C₀·e^(−kT·t) · CT = C·t[min] (تعليمي، ليس اعتماد تطهير)
+Vflush = N·Vpipe · Qflush = A·vtarget · tflush = Vflush/Qflush</div>
+<div class="eq eq-en">kT = k₂₀·θ^(T−20) · t = (πD²/4·L)/Q · C = C₀·e^(−kT·t) · CT = C·t[min] (educational, NOT disinfection credit)
+Vflush = N·Vpipe · Qflush = A·vtarget · tflush = Vflush/Qflush</div>
+</section>
+
+<section id="m6"><h2><span class="n">6</span><span data-ar="مجاري جاذبية: جريان جزئي Manning وهندسة مقطع دائري" data-en="Gravity sewer: Manning partial flow &amp; circular-segment geometry">مجاري جاذبية: جريان جزئي Manning وهندسة مقطع دائري</span></h2>
+<p class="lead"><span data-ar="جريان كامل وجريان جزئي من هندسة المقطع الدائري بالضبط (زاوية مركزية ومساحة ومحيط مبلل ونصف قطر هيدروليكي). حل نسبة العمق لهدف Q/Qfull بالتنصيف: أقصى Q/Qfull≈1.076 عند d/D≈0.938، وفوقه لا حل صريحاً، وعند 1 أو بينه و1.076 يوجد جذران فنختار الأدنى ونقول ذلك. فحص سرعة التنظيف الذاتي بعتبة تعليمية تدخلها." data-en="Full and partial flow from exact circular-segment geometry (central angle, area, wetted perimeter, hydraulic radius). Depth ratio for a target Q/Qfull is solved by bisection: max Q/Qfull≈1.076 at d/D≈0.938, above it there is honestly no solution, and at 1 or between 1 and 1.076 there are two roots so the lower root is chosen and stated. Self-cleansing check uses an educational threshold you enter.">جريان كامل وجريان جزئي من هندسة المقطع الدائري بالضبط (زاوية مركزية ومساحة ومحيط مبلل ونصف قطر هيدروليكي). حل نسبة العمق لهدف Q/Qfull بالتنصيف: أقصى Q/Qfull≈1.076 عند d/D≈0.938، وفوقه لا حل صريحاً، وعند 1 أو بينه و1.076 يوجد جذران فنختار الأدنى ونقول ذلك. فحص سرعة التنظيف الذاتي بعتبة تعليمية تدخلها.</span></p>
+<div class="fields" id="f6"></div><div class="res" id="r6"></div><div class="warn" id="warn6" role="alert"></div>
+<canvas class="chart" id="chart6" role="img" aria-label="رسم نسبة التدفق مقابل نسبة العمق" data-aria-ar="رسم نسبة التدفق مقابل نسبة العمق" data-aria-en="Flow ratio versus depth ratio chart"></canvas>
+<div class="eq eq-ar">θ = 2·acos(1−2d/D) · A = D²/8·(θ−sinθ) · P = Dθ/2 · R = A/P · V = (1/n)R^(2/3)S^0.5 · Q = VA</div>
+<div class="eq eq-en">θ = 2·acos(1−2d/D) · A = D²/8·(θ−sinθ) · P = Dθ/2 · R = A/P · V = (1/n)R^(2/3)S^0.5 · Q = VA</div>
+</section>
+
+<section id="m7"><h2><span class="n">7</span><span data-ar="تسرّب/دخول I/I وبئر رطب لمحطة رفع" data-en="Infiltration/inflow (I/I) &amp; lift-station wet well">تسرّب/دخول I/I وبئر رطب لمحطة رفع</span></h2>
+<p class="lead" data-ar="تدفق طقس جاف وبدل تسرّب لكل كيلومتر وعامل ذروة دخول تدخلها أنت لذروة طقس ماطر؛ وحجم عامل لبئر رطب وزمن دورة ملء/تفريغ وبدايات مضخة بالساعة، مع حالة صريحة إذا كانت المضخة أصغر من الدخول أو تساويه." data-en="Dry-weather flow, an infiltration allowance per kilometre and an inflow peak factor you enter give peak wet-weather flow; wet-well working volume, fill/drain cycle time and pump starts per hour, with an honest state if the pump is at or below inflow.">تدفق طقس جاف وبدل تسرّب لكل كيلومتر وعامل ذروة دخول تدخلها أنت لذروة طقس ماطر؛ وحجم عامل لبئر رطب وزمن دورة ملء/تفريغ وبدايات مضخة بالساعة، مع حالة صريحة إذا كانت المضخة أصغر من الدخول أو تساويه.</p>
+<div class="fields" id="f7"></div><div class="res" id="r7"></div><div class="warn" id="warn7" role="alert"></div>
+<div class="eq eq-ar">Qpeak,wet = DWF·fpeak + qinf·Lsewer · tfill = V/Qin · tdrain = V/(Qpump−Qin) · starts/h = 3600/(tfill+tdrain)</div>
+<div class="eq eq-en">Qpeak,wet = DWF·fpeak + qinf·Lsewer · tfill = V/Qin · tdrain = V/(Qpump−Qin) · starts/h = 3600/(tfill+tdrain)</div>
+</section>
+
+<section id="m8"><h2><span class="n">8</span><span data-ar="تحليل CSV صارم: طلب وضغط" data-en="Strict CSV analysis: demand &amp; pressure">تحليل CSV صارم: طلب وضغط</span></h2>
+<p class="lead"><span data-ar="الأعمدة بالضبط: time_h,demand_m3h,pressure_kpa. محلل صارم: يقبل BOM وحقولاً مقتبسة، ويتحقق من الترويسة الدقيقة وأرقام منتهية ووقت متزايد وحد أدنى للصفوف وحد أقصى 5000 صف؛ أي صف فاسد يرفض الملف كله بسبب ثنائي اللغة — لا تخطي صامت. العيّنة المدمجة اصطناعية SYNTHETIC وموسومة أينما ظهرت أو صُدّرت." data-en="Exact columns: time_h,demand_m3h,pressure_kpa. Strict parser: accepts BOM and quoted fields, checks the exact header, finite numbers, monotonic time, a minimum row count and a 5000-row limit; any bad row rejects the whole file with a bilingual reason — no silent skipping. The built-in sample is SYNTHETIC and labelled wherever shown or exported.">الأعمدة بالضبط: time_h,demand_m3h,pressure_kpa. محلل صارم: يقبل BOM وحقولاً مقتبسة، ويتحقق من الترويسة الدقيقة وأرقام منتهية ووقت متزايد وحد أدنى للصفوف وحد أقصى 5000 صف؛ أي صف فاسد يرفض الملف كله بسبب ثنائي اللغة — لا تخطي صامت. العيّنة المدمجة اصطناعية SYNTHETIC وموسومة أينما ظهرت أو صُدّرت.</span> <span class="tag" data-ar="عيّنة اصطناعية SYNTHETIC" data-en="SYNTHETIC sample">عيّنة اصطناعية SYNTHETIC</span></p>
+<label class="sr" for="csvText" data-ar="نص CSV" data-en="CSV text">نص CSV</label>
+<textarea class="csv" id="csvText" spellcheck="false"></textarea>
+<div style="margin-top:10px">
+<button class="btn" id="csvAnalyse" type="button" data-ar="حلّل CSV" data-en="Analyse CSV">حلّل CSV</button>
+<button class="btn ghost" id="csvSample" type="button" data-ar="استعد العيّنة الاصطناعية SYNTHETIC" data-en="Restore SYNTHETIC sample">استعد العيّنة الاصطناعية SYNTHETIC</button>
+<label class="btn ghost" for="csvFile"><span data-ar="اختر ملف CSV" data-en="Choose CSV file">اختر ملف CSV</span><input class="sr" type="file" id="csvFile" accept=".csv,text/csv"></label>
+</div>
+<div class="warn" id="csvStale" role="status"></div><div class="res" id="r8"></div><div class="warn" id="warn8" role="alert"></div>
+<canvas class="chart" id="chart8" role="img" aria-label="رسم سلسلة الطلب من CSV" data-aria-ar="رسم سلسلة الطلب من CSV" data-aria-en="CSV demand series chart"></canvas>
+</section>
+
+<section id="refs"><h2><span class="n">§</span><span data-ar="معادلات ومراجع وحدود نموذج" data-en="Equations, references &amp; model limits">معادلات ومراجع وحدود نموذج</span></h2>
+<div class="eq eq-ar">الطلب/الخزن: P=P₀(1+r)ⁿ · Vtotal=Veq+Vfire+Vem (مبسّط) | الأنبوب: HW وDW/Colebrook | الحلقة: ΔQ=−Σh/(1.852Σ|h/Q|)
+المضخة: Qop=√((H₀−Hstatic)/(a+K)) · NPSHa مبسّط | الكلور: C=C₀e^(−kθ^(T−20)t) · CT ليس اعتماد تطهير
+المجاري: θ=2acos(1−2d/D) · V=(1/n)R^(2/3)S^0.5 | I/I والبئر الرطب: Qpeak=DWF·f+qinf·L · starts=3600/tcycle</div>
+<div class="eq eq-en">Demand/storage: P=P₀(1+r)ⁿ · Vtotal=Veq+Vfire+Vem (simplified) | Pipe: HW &amp; DW/Colebrook | Loop: ΔQ=−Σh/(1.852Σ|h/Q|)
+Pump: Qop=√((H₀−Hstatic)/(a+K)) · simplified NPSHa | Chlorine: C=C₀e^(−kθ^(T−20)t) · CT not disinfection credit
+Sewer: θ=2acos(1−2d/D) · V=(1/n)R^(2/3)S^0.5 | I/I &amp; wet well: Qpeak=DWF·f+qinf·L · starts=3600/tcycle</div>
+<ul class="refs">
+<li>Chin, D. A. — <em>Water-Resources Engineering</em> <span data-ar="(الطلب، الخزن، شبكات الأنابيب، Hardy–Cross)" data-en="(demand, storage, pipe networks, Hardy–Cross)">(الطلب، الخزن، شبكات الأنابيب، Hardy–Cross)</span>.</li>
+<li>Walski, T. M. et al. — <em>Water Distribution Modeling</em> <span data-ar="(Hazen–Williams، المضخات، الخزانات، جودة المياه)" data-en="(Hazen–Williams, pumps, tanks, water quality)">(Hazen–Williams، المضخات، الخزانات، جودة المياه)</span>.</li>
+<li>Metcalf &amp; Eddy / AECOM — <em>Wastewater Engineering: Treatment and Resource Recovery</em> <span data-ar="(أنظمة التجميع، I/I، محطات الرفع)" data-en="(collection systems, I/I, lift stations)">(أنظمة التجميع، I/I، محطات الرفع)</span>.</li>
+<li>Butler, D. &amp; Davies, J. W. — <em>Urban Drainage</em> <span data-ar="(مجاري الجاذبية، الجريان الجزئي)" data-en="(gravity sewers, partial flow)">(مجاري الجاذبية، الجريان الجزئي)</span>.</li>
+<li>US EPA EPANET 2.2 User Manual; US EPA SWMM Reference Manual — <span data-ar="مرجع مفاهيمي فقط؛ هذا المختبر لا يشغّلهما ولا يحل محلهما" data-en="conceptual reference only; this lab does not run or replace them">مرجع مفاهيمي فقط؛ هذا المختبر لا يشغّلهما ولا يحل محلهما</span>.</li>
+<li>Colebrook, C. F. (1939) <span data-ar="الجريان المضطرب في الأنابيب؛ معادلة Manning للجريان المكشوف/بالجاذبية" data-en="turbulent flow in pipes; Manning formula for open-channel/gravity flow">الجريان المضطرب في الأنابيب؛ معادلة Manning للجريان المكشوف/بالجاذبية</span>.</li>
+</ul>
+<p class="lead"><strong data-ar="حدود النموذج:" data-en="Model limits:">حدود النموذج:</strong> <span data-ar="تعليمي فقط — ليس تصميم شبكة، ليس EPANET/SWMM، ليس مطابقة كود، ليس إنشاء. الخزن تحجيم مبسّط لا معيار تصميم؛ تدفق الحريق إدخال مستخدم لا قيمة كود؛ NPSHa مبسّط بلا خسائر مدخل/مصفاة ولا منحنى مضخة حقيقي؛ CT ليس اعتماد تطهير ولا يراعي pH/حرارة تنظيمية؛ حلقة واحدة ثابتة بلا صمامات/مضخات داخلها؛ مجرى دائري واحد بجريان منتظم بلا رواسب/هواء/ضغط إضافي؛ I/I بعوامل إدخال لا نموذج مطر؛ CSV عيّنته اصطناعية SYNTHETIC. تحقق دائماً بمهندس مرخّص وبيانات موقع ومعايير محلية." data-en="Educational only — not network design, not EPANET/SWMM, not code compliance, not construction. Storage is simplified sizing, not a design standard; fire flow is a user input, not a code value; NPSHa is simplified with no entrance/strainer losses and no real pump curve; CT is not disinfection credit and ignores regulatory pH/temperature tables; one steady loop with no valves/pumps inside it; one circular sewer at uniform flow with no sediment/air/surcharge; I/I from entered factors, not a rainfall model; the CSV sample is SYNTHETIC. Always verify with a licensed engineer, site data and local standards.">تعليمي فقط — ليس تصميم شبكة، ليس EPANET/SWMM، ليس مطابقة كود، ليس إنشاء. الخزن تحجيم مبسّط لا معيار تصميم؛ تدفق الحريق إدخال مستخدم لا قيمة كود؛ NPSHa مبسّط بلا خسائر مدخل/مصفاة ولا منحنى مضخة حقيقي؛ CT ليس اعتماد تطهير ولا يراعي pH/حرارة تنظيمية؛ حلقة واحدة ثابتة بلا صمامات/مضخات داخلها؛ مجرى دائري واحد بجريان منتظم بلا رواسب/هواء/ضغط إضافي؛ I/I بعوامل إدخال لا نموذج مطر؛ CSV عيّنته اصطناعية SYNTHETIC. تحقق دائماً بمهندس مرخّص وبيانات موقع ومعايير محلية.</span></p>
+</section>
+
+<footer>
+<p><strong data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada">المطور مرتضى / Developer Mortada</strong> · Developer: MURTAZA · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 70</p>
+<p><span data-ar="تواصل:" data-en="Contact:">تواصل:</span>
+<a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a> ·
+<a href="tel:+17633422732">+17633422732</a> ·
+<a href="tel:+447576061496">+447576061496</a></p>
+<p class="lead" data-ar="تعليمي فقط — نماذج مبسّطة موسومة، عيّنة CSV اصطناعية SYNTHETIC." data-en="Educational only — simplified models labelled, CSV sample SYNTHETIC.">تعليمي فقط — نماذج مبسّطة موسومة، عيّنة CSV اصطناعية SYNTHETIC.</p>
+</footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="افتح صابونة AI" aria-expanded="false" aria-controls="sabPanel"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabPanel" role="dialog" aria-label="صابونة AI" data-aria-ar="صابونة AI" data-aria-en="Sabouna AI">
+<div class="sab-head"><span data-ar="صابونة AI" data-en="Sabouna AI">صابونة AI</span><button id="sabClose" type="button" aria-label="أغلق صابونة AI" data-aria-ar="أغلق صابونة AI" data-aria-en="Close Sabouna AI">×</button></div>
+<div id="sabMsgs" role="log" aria-live="polite"></div>
+<div class="quick" id="sabQuick"></div>
+<div class="sab-in"><input id="sabInput" type="text" autocomplete="off" aria-label="اسأل صابونة AI"><button class="btn" id="sabSend" type="button" data-ar="أرسل" data-en="Send">أرسل</button></div>
+</div>
+<script>
+"use strict";
+var lang="ar";
+function T(ar,en){return lang==="ar"?ar:en;}
+function $(id){return document.getElementById(id);}
+function fmt(x,d){if(x===null||x===undefined||!isFinite(x))return"—";if(d===undefined)d=2;var str=Number(x).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});if(/^-0(\.0+)?$/.test(str))str=str.slice(1);return str;}
+/*PURE-START*/
+var FIELDS={
+f1:[["pop0","السكان الحاليون P₀ [نسمة]","Current population P₀ [capita]",50000,1,1e8],
+["growthPct","معدل النمو السنوي r [%]","Annual growth rate r [%]",2,-10,30],
+["years","سنوات التنبؤ n [سنة]","Forecast years n [yr]",20,0,100],
+["perCapita","استهلاك الفرد q [لتر/نسمة/يوم]","Per-capita demand q [L/capita/day]",180,1,2000],
+["maxDayF","عامل أقصى يوم fMD [−]","Max-day factor fMD [−]",1.5,1,5],
+["peakHourF","عامل ذروة ساعة fPH [−]","Peak-hour factor fPH [−]",2.2,1,10],
+["fireFlow","تدفق حريق يدخله المستخدم [لتر/ث] — تعليمي لا كود","User-entered fire flow [L/s] — educational, not code",120,0,5000],
+["eqFrac","كسر خزن الموازنة من حجم أقصى يوم [−]","Equalization fraction of max-day volume [−]",0.25,0,1],
+["fireHours","مدة الحريق [ساعة]","Fire duration [h]",2,0,48],
+["emergFrac","كسر خزن الطوارئ من حجم أقصى يوم [−]","Emergency fraction of max-day volume [−]",0.10,0,1]],
+f2:[["q2","التدفق Q [م³/ث]","Flow Q [m³/s]",0.25,0.0001,100],
+["d2","قطر الأنبوب D [م]","Pipe diameter D [m]",0.5,0.01,10],
+["l2","طول الأنبوب L [م]","Pipe length L [m]",2000,0.1,1e6],
+["c2","معامل Hazen–Williams C [−]","Hazen–Williams coefficient C [−]",130,1,200],
+["epsMm","خشونة الجدار ε [مم]","Wall roughness ε [mm]",0.15,0,10],
+["nu","اللزوجة الحركية ν [م²/ث]","Kinematic viscosity ν [m²/s]",0.000001004,1e-7,0.0001],
+["hglUp","منسوب خط الطاقة أعلى الأنبوب HGL [م]","Upstream hydraulic grade line [m]",85,-500,5000],
+["zDown","منسوب الأرض أسفل الأنبوب [م]","Downstream ground elevation [m]",40,-500,5000],
+["rho","كثافة الماء ρ [كغ/م³]","Water density ρ [kg/m³]",998,100,2000]],
+f3:[["l31","L₁ [م] A→B","L₁ [m] A→B",800,0.1,1e6],["d31","D₁ [م]","D₁ [m]",0.4,0.01,10],["c31","C₁ [−]","C₁ [−]",130,1,200],["q31","Q₁ ابتدائي [م³/ث]","Initial Q₁ [m³/s]",0.22,-10,10],
+["l32","L₂ [م] B→C","L₂ [m] B→C",600,0.1,1e6],["d32","D₂ [م]","D₂ [m]",0.3,0.01,10],["c32","C₂ [−]","C₂ [−]",120,1,200],["q32","Q₂ ابتدائي [م³/ث]","Initial Q₂ [m³/s]",0.14,-10,10],
+["l33","L₃ [م] C→D","L₃ [m] C→D",900,0.1,1e6],["d33","D₃ [م]","D₃ [m]",0.35,0.01,10],["c33","C₃ [−]","C₃ [−]",125,1,200],["q33","Q₃ ابتدائي [م³/ث]","Initial Q₃ [m³/s]",-0.06,-10,10],
+["l34","L₄ [م] D→A","L₄ [m] D→A",700,0.1,1e6],["d34","D₄ [م]","D₄ [m]",0.3,0.01,10],["c34","C₄ [−]","C₄ [−]",120,1,200],["q34","Q₄ ابتدائي [م³/ث]","Initial Q₄ [m³/s]",-0.18,-10,10]],
+f4:[["h0","رأس إغلاق المضخة H₀ [م]","Pump shutoff head H₀ [m]",80,0,1000],
+["aPump","معامل منحنى المضخة a [م/(م³/ث)²]","Pump-curve coefficient a [m/(m³/s)²]",400,0.0001,1e7],
+["staticH","الرأس الساكن للنظام [م]","System static head [m]",45,0,1000],
+["kSys","معامل مقاومة النظام K [م/(م³/ث)²]","System resistance K [m/(m³/s)²]",250,0,1e7],
+["effPct","كفاءة المضخة η [%]","Pump efficiency η [%]",75,1,100],
+["atmHead","رأس الضغط الجوي [م]","Atmospheric head [m]",10.3,0,20],
+["vapHead","رأس ضغط البخار [م] — إدخال مستخدم","Vapor-pressure head [m] — user input",0.43,0,20],
+["sucLift","رفع السحب [م]","Suction lift [m]",3,-20,50],
+["sucLoss","فقد خط السحب [م]","Suction-line loss [m]",1.2,0,50],
+["tankVol","حجم الخزان المرتفع العامل [م³]","Elevated-tank working volume [m³]",500,0.001,1e7],
+["tankIn","دخول الخزان [م³/ث]","Tank inflow [m³/s]",0.15,0,100],
+["tankOut","خروج/طلب الخزان [م³/ث]","Tank outflow/demand [m³/s]",0.09,0,100]],
+f5:[["c0","تركيز كلور ابتدائي C₀ [ملغ/لتر]","Initial chlorine C₀ [mg/L]",1.2,0,100],
+["k20","ثابت اضمحلال k₂₀ [١/يوم]","Decay constant k₂₀ [1/day]",0.5,0,50],
+["theta","معامل حرارة θ [−] تعليمي","Temperature coefficient θ [−] educational",1.047,1,1.2],
+["tempC","حرارة الماء T [°م]","Water temperature T [°C]",25,-5,60],
+["d5","قطر الأنبوب D [م]","Pipe diameter D [m]",0.4,0.01,10],
+["l5","طول الأنبوب L [م]","Pipe length L [m]",3000,0.1,1e6],
+["q5","التدفق Q [م³/ث]","Flow Q [m³/s]",0.15,0.0001,100],
+["flushVel","سرعة غسل هدف [م/ث]","Target flushing velocity [m/s]",1.0,0.01,10],
+["flushN","أحجام أنبوب للغسل N [−]","Pipe volumes to flush N [−]",3,0.1,100]],
+f6:[["d6","قطر المجرى D [م]","Sewer diameter D [m]",0.6,0.05,10],
+["slope","ميل المجرى S [م/م]","Sewer slope S [m/m]",0.005,0.000001,1],
+["n6","خشونة Manning n [−]","Manning roughness n [−]",0.013,0.005,0.1],
+["depthRatio","نسبة عمق الجريان d/D [−]","Flow depth ratio d/D [−]",0.6,0.001,1],
+["targetRatio","هدف Q/Qfull لحل العمق [−]","Target Q/Qfull for depth solve [−]",0.7,0.001,2],
+["selfClean","عتبة سرعة تنظيف ذاتي تعليمية [م/ث]","Educational self-cleansing velocity threshold [m/s]",0.6,0,5]],
+f7:[["dwf","تدفق طقس جاف DWF [م³/ث]","Dry-weather flow DWF [m³/s]",0.18,0,100],
+["sewerKm","طول شبكة المجاري [كم]","Sewer network length [km]",25,0,10000],
+["infRate","بدل تسرّب [لتر/ث/كم]","Infiltration allowance [L/s/km]",0.5,0,100],
+["inflowF","عامل ذروة دخول على DWF [−]","Inflow peak factor on DWF [−]",2.5,1,20],
+["wetVol","حجم بئر رطب عامل [م³]","Wet-well working volume [m³]",30,0.001,1e6],
+["pumpQ","سعة مضخة الرفع [م³/ث]","Lift-pump capacity [m³/s]",0.55,0,100],
+["inflowQ","دخول البئر الرطب [م³/ث]","Wet-well inflow [m³/s]",0.30,0,100]]
+};
+function fieldDefs(){var out=[];for(var k in FIELDS)FIELDS[k].forEach(function(f){out.push(f);});return out;}
+function validate(s){var bad=[];fieldDefs().forEach(function(f){var v=s[f[0]];if(typeof v!=="number"||!isFinite(v)||v<f[4]||v>f[5])bad.push(f);});return bad;}
+function colebrook(Re,eps,D){if(Re<=0)return 0;if(Re<2300)return 64/Re;var f=0.02;for(var i=0;i<100;i++){var rhs=-2*Math.log10(eps/(3.7*D)+2.51/(Re*Math.sqrt(f)));var nf=1/(rhs*rhs);if(Math.abs(nf-f)<1e-12){f=nf;break;}f=nf;}return f;}
+function hwHead(Q,L,D,C){return 10.67*L*Math.pow(Math.abs(Q),1.852)/(Math.pow(C,1.852)*Math.pow(D,4.87));}
+function partialFlow(x){ /* x=d/D in (0,1]; exact circular segment */
+ if(x>=1)return{theta:2*Math.PI,aRatio:1,pRatio:1,rRatio:1,vRatio:1,qRatio:1};
+ var th=2*Math.acos(1-2*x),aR=(th-Math.sin(th))/(2*Math.PI),pR=th/(2*Math.PI),rR=aR/pR,vR=Math.pow(rR,2/3);
+ return{theta:th,aRatio:aR,pRatio:pR,rRatio:rR,vRatio:vR,qRatio:aR*vR};}
+function solveDepth(target){var qmax=partialFlow(0.938).qRatio;
+ if(target>qmax)return{ok:false,qmax:qmax};
+ var lo=1e-9,hi=0.938;for(var i=0;i<100;i++){var mid=(lo+hi)/2;if(partialFlow(mid).qRatio<target)lo=mid;else hi=mid;}
+ return{ok:true,x:(lo+hi)/2,qmax:qmax,twoRoots:target>=1};}
+function hardyCross(pipes,q0){var q=q0.slice(),iters=[],sumH=0,converged=false;
+ for(var it=0;it<60;it++){var hs=pipes.map(function(p,i){var r=10.67*p.L/(Math.pow(p.C,1.852)*Math.pow(p.D,4.87));return r*Math.pow(Math.abs(q[i]),0.852)*q[i];});
+  sumH=hs.reduce(function(a,b){return a+b;},0);
+  var denom=0;hs.forEach(function(h,i){denom+=Math.abs(q[i])>1e-12?Math.abs(h/q[i]):0;}); /* zero-flow guard */
+  var dQ=denom>0?-sumH/(1.852*denom):0;
+  iters.push({iter:it,sumH:sumH,dQ:dQ,q:q.slice()});
+  if(Math.abs(sumH)<1e-4){converged=true;break;}
+  q=q.map(function(v){return v+dQ;});}
+ var finalH=pipes.map(function(p,i){var r=10.67*p.L/(Math.pow(p.C,1.852)*Math.pow(p.D,4.87));return r*Math.pow(Math.abs(q[i]),0.852)*q[i];});
+ return{q:q,h:finalH,sumH:finalH.reduce(function(a,b){return a+b;},0),iters:iters,converged:converged};}
+function compute(s){var g=9.81,R={};
+ var pop=s.pop0*Math.pow(1+s.growthPct/100,s.years);
+ var qAvgLs=pop*s.perCapita/86400,qMaxLs=qAvgLs*s.maxDayF,qPeakLs=qAvgLs*s.peakHourF;
+ var vMaxDay=qMaxLs*86.4; /* L/s -> m3/day */
+ var vEq=s.eqFrac*vMaxDay,vFire=s.fireFlow*3.6*s.fireHours,vEm=s.emergFrac*vMaxDay;
+ R.demand={pop:pop,qAvgLs:qAvgLs,qMaxLs:qMaxLs,qPeakLs:qPeakLs,vMaxDay:vMaxDay,vEq:vEq,vFire:vFire,vEm:vEm,vTotal:vEq+vFire+vEm};
+ var A2=Math.PI*s.d2*s.d2/4,V2=s.q2/A2,Re=V2*s.d2/s.nu,eps=s.epsMm/1000,f=colebrook(Re,eps,s.d2);
+ var hfHW=hwHead(s.q2,s.l2,s.d2,s.c2),hfDW=f*(s.l2/s.d2)*V2*V2/(2*g);
+ var pHead=s.hglUp-hfDW-s.zDown,pKpa=s.rho*g*pHead/1000;
+ R.pipe={A:A2,V:V2,Re:Re,f:f,hfHW:hfHW,hfDW:hfDW,gradHW:hfHW/s.l2*1000,gradDW:hfDW/s.l2*1000,pHead:pHead,pKpa:pKpa,
+  regime:Re<2300?"laminar":(Re<4000?"transitional":"turbulent")};
+ var pipes=[1,2,3,4].map(function(i){return{L:s["l3"+i],D:s["d3"+i],C:s["c3"+i]};});
+ var q0=[s.q31,s.q32,s.q33,s.q34];
+ R.loop=hardyCross(pipes,q0);
+ R.loop.demands={B:q0[0]-q0[1],C:q0[1]-q0[2],D:q0[2]-q0[3],supplyA:q0[0]-q0[3]};
+ var pump={ok:s.h0>s.staticH};
+ if(pump.ok){pump.Q=Math.sqrt((s.h0-s.staticH)/(s.aPump+s.kSys));pump.H=s.staticH+s.kSys*pump.Q*pump.Q;
+  pump.pHyd=s.rho*g*pump.Q*pump.H/1000;pump.pShaft=pump.pHyd/(s.effPct/100);}
+ pump.npsha=s.atmHead-s.vapHead-s.sucLift-s.sucLoss;
+ pump.net=s.tankIn-s.tankOut;
+ pump.fillH=pump.net>0?s.tankVol/pump.net/3600:null;
+ pump.drainH=pump.net<0?s.tankVol/(-pump.net)/3600:null;
+ R.pump=pump;
+ var A5=Math.PI*s.d5*s.d5/4,vol5=A5*s.l5,tResH=vol5/s.q5/3600,kT=s.k20*Math.pow(s.theta,s.tempC-20);
+ var cOut=s.c0*Math.exp(-kT*tResH/24);
+ R.chlor={A:A5,vol:vol5,tResH:tResH,tResMin:tResH*60,kT:kT,cOut:cOut,ct:cOut*tResH*60,
+  flushVol:s.flushN*vol5,flushQ:A5*s.flushVel,flushH:s.flushN*vol5/(A5*s.flushVel)/3600};
+ var A6=Math.PI*s.d6*s.d6/4,Rfull=s.d6/4,Vfull=(1/s.n6)*Math.pow(Rfull,2/3)*Math.sqrt(s.slope),Qfull=A6*Vfull;
+ var pf=partialFlow(s.depthRatio),sol=solveDepth(s.targetRatio);
+ R.sewer={Afull:A6,Rfull:Rfull,Vfull:Vfull,Qfull:Qfull,pf:pf,A:pf.aRatio*A6,P:pf.pRatio*Math.PI*s.d6,
+  R:pf.rRatio*Rfull,V:pf.vRatio*Vfull,Q:pf.qRatio*Qfull,sol:sol,
+  selfCleanOk:pf.vRatio*Vfull>=s.selfClean};
+ var inf=s.infRate*s.sewerKm/1000,peakWet=s.dwf*s.inflowF+inf;
+ var lift={inf:inf,peakWet:peakWet,ok:s.pumpQ>s.inflowQ&&s.inflowQ>0};
+ if(s.inflowQ>0)lift.fillS=s.wetVol/s.inflowQ;
+ if(s.pumpQ>s.inflowQ)lift.drainS=s.wetVol/(s.pumpQ-s.inflowQ); /* inflow=0: drain V/Qpump, no refill */
+ if(s.pumpQ>s.inflowQ&&s.inflowQ>0){lift.cycleS=lift.fillS+lift.drainS;lift.starts=3600/lift.cycleS;}
+ R.lift=lift;
+ return R;}
+var SAMPLE_CSV="time_h,demand_m3h,pressure_kpa\n0,320,455\n1,285,468\n2,255,478\n3,240,484\n4,250,482\n5,310,466\n6,430,438\n7,560,412\n8,640,398\n9,600,406\n10,540,420\n11,510,428\n12,525,424\n13,505,430\n14,495,434\n15,520,426\n16,570,414\n17,650,394\n18,700,382\n19,660,390\n20,580,408\n21,480,436\n22,400,452\n23,350,462\n24,330,458\n";
+function parseCsv(text){
+ function err(ar,en){return{errorAr:ar,errorEn:en};}
+ if(typeof text!=="string"||text.trim()==="")return err("CSV فارغ.","Empty CSV.");
+ var t=text.replace(/^\uFEFF/,"");
+ var rows=[],row=[],field="",inQ=false,i,c;
+ for(i=0;i<t.length;i++){c=t[i];
+  if(inQ){if(c==='"'){if(t[i+1]==='"'){field+='"';i++;}else inQ=false;}else field+=c;}
+  else if(c==='"'){if(field!=="")return err("علامة اقتباس في غير موضعها عند الحرف "+i+".","Misplaced quote at character "+i+".");inQ=true;}
+  else if(c===","){row.push(field);field="";}
+  else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(field);field="";rows.push(row);row=[];}
+  else field+=c;}
+ if(inQ)return err("حقل مقتبس غير مغلق.","Unterminated quoted field.");
+ if(field!==""||row.length){row.push(field);rows.push(row);}
+ if(rows.length&&rows[rows.length-1].length===1&&rows[rows.length-1][0]==="")rows.pop();
+ if(!rows.length)return err("CSV فارغ.","Empty CSV.");
+ var head=rows[0];
+ if(head.length!==3||head[0]!=="time_h"||head[1]!=="demand_m3h"||head[2]!=="pressure_kpa")
+  return err("الترويسة يجب أن تكون بالضبط time_h,demand_m3h,pressure_kpa.","Header must be exactly time_h,demand_m3h,pressure_kpa.");
+ var data=rows.slice(1);
+ if(data.length<2)return err("يلزم صفا بيانات على الأقل.","At least 2 data rows are required.");
+ if(data.length>5000)return err("تجاوز حد 5000 صف بيانات.","Exceeds the 5000 data-row limit.");
+ var numRe=/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/,out=[],prevT=null;
+ for(var r=0;r<data.length;r++){var cells=data[r],line=r+2;
+  if(cells.length!==3)return err("السطر "+line+": يلزم 3 حقول بالضبط.","Line "+line+": exactly 3 fields required.");
+  var vals=[];
+  for(var j=0;j<3;j++){var raw=cells[j].trim();
+   if(!numRe.test(raw))return err("السطر "+line+": قيمة غير رقمية «"+cells[j]+"».","Line "+line+": non-numeric value \""+cells[j]+"\".");
+   var v=Number(raw);if(!isFinite(v))return err("السطر "+line+": قيمة غير منتهية.","Line "+line+": non-finite value.");vals.push(v);}
+  if(vals[0]<0)return err("السطر "+line+": الوقت time_h لا يكون سالباً.","Line "+line+": time_h cannot be negative.");
+  if(prevT!==null&&vals[0]<=prevT)return err("السطر "+line+": الوقت يجب أن يتزايد بصرامة.","Line "+line+": time must strictly increase.");
+  if(vals[1]<0)return err("السطر "+line+": الطلب لا يكون سالباً.","Line "+line+": demand cannot be negative.");
+  if(vals[2]<0)return err("السطر "+line+": الضغط لا يكون سالباً.","Line "+line+": pressure cannot be negative.");
+  prevT=vals[0];out.push({t:vals[0],demand:vals[1],pressure:vals[2]});}
+ return{rows:out};}
+function analyseCsvRows(rows){
+ var n=rows.length,sumD=0,peak=-Infinity,minP=Infinity,sumP=0,vol=0;
+ rows.forEach(function(r){sumD+=r.demand;sumP+=r.pressure;if(r.demand>peak)peak=r.demand;if(r.pressure<minP)minP=r.pressure;});
+ for(var i=1;i<n;i++)vol+=(rows[i].demand+rows[i-1].demand)/2*(rows[i].t-rows[i-1].t);
+ var avg=sumD/n,peakFactor=avg>0?peak/avg:null;
+ if(!isFinite(avg)||!isFinite(vol)||(peakFactor!==null&&!isFinite(peakFactor))||!isFinite(sumP/n))
+  return{errorAr:"إحصاءات CSV غير منتهية (قيم ضخمة جداً) — رُفض الملف كله.",
+   errorEn:"CSV statistics are non-finite (values too large) — whole file rejected."};
+ return{n:n,avgDemand:avg,peakDemand:peak,peakFactor:peakFactor,minPressure:minP,avgPressure:sumP/n,volume:vol,
+  spanH:rows[n-1].t-rows[0].t};}
+/*PURE-END*/
+</script>
+<script>
+"use strict";
+var lastR=null,lastS=null,csvStats=null,csvSource="synthetic",csvError=null,prevKpi=[],kpiAnim=null;
+var eventEntries=[],exportMsg=null;
+var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function renderEventLog(){var el=$("eventLog");if(!el)return;el.innerHTML="";
+ eventEntries.forEach(function(e){var d=document.createElement("div");
+  d.textContent=e.time.toLocaleTimeString(lang==="ar"?"ar-IQ":"en-GB")+" — "+T(e.ar,e.en);
+  el.appendChild(d);});}
+function logEvent(ar,en){eventEntries.unshift({time:new Date(),ar:ar,en:en});
+ if(eventEntries.length>30)eventEntries.length=30;renderEventLog();}
+function setExportStatus(ar,en){exportMsg=(ar===null?null:{ar:ar,en:en});
+ $("exportStatus").textContent=exportMsg?T(exportMsg.ar,exportMsg.en):"";}
+function buildFields(){for(var sec in FIELDS){var host=$(sec);if(!host)continue;
+ FIELDS[sec].forEach(function(f){var wrap=document.createElement("div");wrap.className="f";
+  var lab=document.createElement("label");lab.htmlFor="in_"+f[0];lab.setAttribute("data-ar",f[1]);lab.setAttribute("data-en",f[2]);lab.textContent=T(f[1],f[2]);
+  var inp=document.createElement("input");inp.id="in_"+f[0];inp.type="number";inp.step="any";inp.value=f[3];
+  inp.setAttribute("data-k",f[0]);inp.min=f[4];inp.max=f[5];
+  inp.addEventListener("input",update);inp.addEventListener("change",update);
+  wrap.appendChild(lab);wrap.appendChild(inp);host.appendChild(wrap);});}}
+function readState(){var s={};document.querySelectorAll("[data-k]").forEach(function(el){
+ var v=el.value.trim();s[el.getAttribute("data-k")]=v===""?NaN:Number(v);});return s;}
+function rows(id,list){$(id).innerHTML=list.map(function(r){
+ return '<div class="rrow"><div class="rl">'+r[0]+'</div><div class="rv">'+r[1]+'</div></div>';}).join("");}
+function warn(id,msgs){var el=$(id);if(msgs.length){el.textContent="⚠ "+msgs.join(" · ");el.classList.add("on");}
+ else{el.textContent="";el.classList.remove("on");}}
+function kpiDefs(R){return[
+ [T("سكان مستقبليون","Future population"),R.demand.pop,T("نسمة","capita"),0],
+ [T("طلب متوسط","Average demand"),R.demand.qAvgLs,"L/s",1],
+ [T("طلب ذروة ساعة","Peak-hour demand"),R.demand.qPeakLs,"L/s",1],
+ [T("خزن كلي مبسّط","Total simplified storage"),R.demand.vTotal,"m³",0],
+ [T("سرعة الأنبوب","Pipe velocity"),R.pipe.V,"m/s",3],
+ [T("فقد رأس Hazen–Williams","Hazen–Williams head loss"),R.pipe.hfHW,"m",3],
+ [T("ضغط أسفل الأنبوب (DW)","Downstream pressure (DW)"),R.pipe.pKpa,"kPa",1],
+ [T("باقي حلقة Hardy–Cross Σh","Hardy–Cross loop residual Σh"),R.loop.sumH,"m",4],
+ [T("تدفق تشغيل المضخة","Pump operating flow"),R.pump.ok?R.pump.Q*1000:null,"L/s",1],
+ [T("رأس تشغيل المضخة","Pump operating head"),R.pump.ok?R.pump.H:null,"m",2],
+ [T("كلور خارج","Outlet chlorine"),R.chlor.cOut,"mg/L",3],
+ [T("نسبة تدفق المجرى Q/Qfull","Sewer flow ratio Q/Qfull"),R.sewer.pf.qRatio,"−",3],
+ [T("ذروة طقس ماطر I/I","Peak wet-weather flow (I/I)"),R.lift.peakWet*1000,"L/s",1],
+ [T("بدايات مضخة الرفع","Lift-pump starts"),(R.lift.starts!==undefined?R.lift.starts:null),T("/ساعة","/h"),2]];}
+function renderKpis(R){var defs=kpiDefs(R),grid=$("kpiGrid");
+ if(grid.children.length!==defs.length){grid.innerHTML=defs.map(function(){
+  return '<div class="kpi"><div class="kl"></div><div class="kv">—</div><div class="ku"></div></div>';}).join("");prevKpi=[];}
+ var targets=defs.map(function(d,i){var card=grid.children[i];
+  card.children[0].textContent=d[0];card.children[2].textContent=d[2];
+  return{el:card.children[1],from:(prevKpi[i]!==undefined&&prevKpi[i]!==null?prevKpi[i]:0),to:d[1],dec:d[3]};});
+ prevKpi=defs.map(function(d){return d[1];});
+ if(reduced){targets.forEach(function(t){t.el.textContent=fmt(t.to,t.dec);});kpiAnim=null;return;}
+ kpiAnim={start:performance.now(),targets:targets};}
+function clearResults(){lastR=null;
+ ["warn1","warn2","warn3","warn4","warn5","warn6","warn7"].forEach(function(id){warn(id,[]);});
+ setExportStatus(null);
+ ["r1","r2","r3","r4","r5","r6","r7"].forEach(function(id){rows(id,[[T("لا نتائج — صحّح المدخلات","No results — fix the inputs"),"—"]]);});
+ $("hcTable").innerHTML="";prevKpi=[];
+ $("kpiGrid").innerHTML=kpiDefsPlaceholder();
+ ["chartDash","chartPump","chart2","chart6"].forEach(function(id){clearChart(id);var c=$(id);if(c)c.setAttribute("aria-label",T("لا نتائج — صحّح المدخلات","No results — fix the inputs"));});}
+function kpiDefsPlaceholder(){var names=[T("سكان مستقبليون","Future population"),T("طلب متوسط","Average demand"),T("طلب ذروة ساعة","Peak-hour demand"),T("خزن كلي مبسّط","Total simplified storage"),T("سرعة الأنبوب","Pipe velocity"),T("فقد رأس Hazen–Williams","Hazen–Williams head loss"),T("ضغط أسفل الأنبوب (DW)","Downstream pressure (DW)"),T("باقي حلقة Hardy–Cross Σh","Hardy–Cross loop residual Σh"),T("تدفق تشغيل المضخة","Pump operating flow"),T("رأس تشغيل المضخة","Pump operating head"),T("كلور خارج","Outlet chlorine"),T("نسبة تدفق المجرى Q/Qfull","Sewer flow ratio Q/Qfull"),T("ذروة طقس ماطر I/I","Peak wet-weather flow (I/I)"),T("بدايات مضخة الرفع","Lift-pump starts")];
+ return names.map(function(n){return '<div class="kpi"><div class="kl">'+n+'</div><div class="kv">—</div><div class="ku"></div></div>';}).join("");}
+function clearChart(id){var cv=$(id);if(!cv)return;var ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);}
+function setupCanvas(cv){var dpr=Math.min(window.devicePixelRatio||1,1.5),w=cv.clientWidth||600,h=cv.clientHeight||230;
+ var pw=Math.round(w*dpr),ph=Math.round(h*dpr);
+ if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;} /* cached size: resize only on change */
+ var ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ return{ctx:ctx,w:w,h:h};}
+function axes(ctx,w,h,xlab,ylab){ctx.strokeStyle="rgba(157,184,214,.5)";ctx.fillStyle="#9db8d6";ctx.font="12px sans-serif";
+ ctx.beginPath();ctx.moveTo(52,12);ctx.lineTo(52,h-34);ctx.lineTo(w-14,h-34);ctx.stroke();
+ ctx.fillText(ylab,6,20);ctx.fillText(xlab,Math.max(56,w-14-ctx.measureText(xlab).width),h-10);}
+function lineChart(id,series,xlab,ylab,point){var cv=$(id);if(!cv)return;var s=setupCanvas(cv),ctx=s.ctx,w=s.w,h=s.h;
+ var xs=[],ys=[];series.forEach(function(sr){sr.pts.forEach(function(p){xs.push(p[0]);ys.push(p[1]);});});
+ if(point){xs.push(point[0]);ys.push(point[1]);}
+ var xmin=Math.min.apply(null,xs),xmax=Math.max.apply(null,xs),ymin=Math.min(0,Math.min.apply(null,ys)),ymax=Math.max.apply(null,ys);
+ if(xmax===xmin)xmax=xmin+1;if(ymax===ymin)ymax=ymin+1;ymax*=1.08;
+ function X(v){return 52+(v-xmin)/(xmax-xmin)*(w-70);}function Y(v){return h-34-(v-ymin)/(ymax-ymin)*(h-52);}
+ axes(ctx,w,h,xlab,ylab);
+ ctx.fillStyle="#9db8d6";ctx.fillText(fmt(ymax/1.08,2),6,34);ctx.fillText(fmt(xmin,2),48,h-20);ctx.fillText(fmt(xmax,2),w-52,h-20);
+ series.forEach(function(sr){ctx.strokeStyle=sr.color;ctx.lineWidth=2.4;ctx.beginPath();
+  sr.pts.forEach(function(p,i){if(i===0)ctx.moveTo(X(p[0]),Y(p[1]));else ctx.lineTo(X(p[0]),Y(p[1]));});ctx.stroke();
+  ctx.fillStyle=sr.color;ctx.fillText(sr.label,60,26+16*series.indexOf(sr));});
+ if(point){ctx.fillStyle="#fbbf24";ctx.beginPath();ctx.arc(X(point[0]),Y(point[1]),5,0,7);ctx.fill();}}
+function barChart(id,items,ylab){var cv=$(id);if(!cv)return;var s=setupCanvas(cv),ctx=s.ctx,w=s.w,h=s.h;
+ var ymax=Math.max.apply(null,items.map(function(i){return i.v;}))*1.15||1;
+ axes(ctx,w,h,"",ylab);
+ var bw=(w-80)/items.length;
+ items.forEach(function(it,i){var bh=(h-60)*it.v/ymax,x=60+i*bw;
+  var grad=ctx.createLinearGradient(0,h-34-bh,0,h-34);grad.addColorStop(0,it.color);grad.addColorStop(1,"rgba(56,189,248,.25)");
+  ctx.fillStyle=grad;ctx.fillRect(x+6,h-34-bh,bw-12,bh);
+  ctx.fillStyle="#e8f3ff";ctx.font="bold 12px sans-serif";var t=fmt(it.v,0);
+  ctx.fillText(t,x+Math.max(6,(bw-ctx.measureText(t).width)/2),h-40-bh);
+  ctx.fillStyle="#9db8d6";ctx.font="11px sans-serif";
+  ctx.fillText(it.label,x+Math.max(2,(bw-ctx.measureText(it.label).width)/2),h-18);});}
+function render(s,R){lastS=s;lastR=R;renderKpis(R);
+ var D=R.demand,P=R.pipe,HC=R.loop,PU=R.pump,CH=R.chlor,SW=R.sewer,LF=R.lift;
+ rows("r1",[[T("سكان مستقبليون P","Future population P"),fmt(D.pop,0)+" <small>"+T("نسمة","capita")+"</small>"],
+  [T("طلب متوسط","Average demand"),fmt(D.qAvgLs,1)+" <small>L/s · "+fmt(D.qAvgLs*86.4,0)+" m³/d</small>"],
+  [T("طلب أقصى يوم","Max-day demand"),fmt(D.qMaxLs,1)+" <small>L/s</small>"],
+  [T("طلب ذروة ساعة","Peak-hour demand"),fmt(D.qPeakLs,1)+" <small>L/s</small>"],
+  [T("خزن موازنة مبسّط","Simplified equalization storage"),fmt(D.vEq,0)+" <small>m³</small>"],
+  [T("خزن حريق (إدخال مستخدم، تعليمي لا كود)","Fire storage (user input, educational not code)"),fmt(D.vFire,0)+" <small>m³</small>"],
+  [T("خزن طوارئ مبسّط","Simplified emergency storage"),fmt(D.vEm,0)+" <small>m³</small>"],
+  [T("خزن كلي مبسّط — ليس معيار تصميم","Total simplified storage — not a design standard"),fmt(D.vTotal,0)+" <small>m³</small>"]]);
+ warn("warn1",s.peakHourF<s.maxDayF?[T("عامل ذروة الساعة أصغر من عامل أقصى يوم — راجع العوامل.","Peak-hour factor is below the max-day factor — check the factors.")]:[]);
+ rows("r2",[[T("مساحة الأنبوب","Pipe area"),fmt(P.A,4)+" <small>m²</small>"],
+  [T("سرعة","Velocity"),fmt(P.V,3)+" <small>m/s</small>"],
+  [T("عدد رينولدز ونظامه","Reynolds number & regime"),fmt(P.Re,0)+" <small>"+T(P.regime==="laminar"?"صفائحي":P.regime==="transitional"?"انتقالي":"مضطرب",P.regime)+"</small>"],
+  [T("معامل احتكاك Colebrook f","Colebrook friction factor f"),fmt(P.f,5)],
+  [T("فقد رأس Hazen–Williams","Hazen–Williams head loss"),fmt(P.hfHW,3)+" <small>m · "+fmt(P.gradHW,2)+" m/km</small>"],
+  [T("فقد رأس Darcy–Weisbach","Darcy–Weisbach head loss"),fmt(P.hfDW,3)+" <small>m · "+fmt(P.gradDW,2)+" m/km</small>"],
+  [T("رأس ضغط أسفل الأنبوب (DW)","Downstream pressure head (DW)"),fmt(P.pHead,2)+" <small>m</small>"],
+  [T("ضغط أسفل الأنبوب (DW)","Downstream pressure (DW)"),fmt(P.pKpa,1)+" <small>kPa</small>"]]);
+ warn("warn2",[].concat((s.epsMm/1000)/s.d2>0.05?[T("خشونة نسبية ε/D أعلى من 0.05 — غير معقولة فيزيائياً لمعظم الأنابيب، راجع ε أو D.","Relative roughness ε/D above 0.05 — physically implausible for most pipes; check ε or D.")]:[],
+  P.pKpa<0?[T("ضغط سالب أسفل الأنبوب — منسوب HGL لا يكفي لهذا الفقد والارتفاع.","Negative downstream pressure — the HGL cannot cover this loss and elevation.")]:[],
+  P.V>3?[T("سرعة أعلى من 3 م/ث — راجع القطر تعليمياً.","Velocity above 3 m/s — reconsider the diameter educationally.")]:[]));
+ rows("r3",[1,2,3,4].map(function(i){return[T("تدفق نهائي Q"+i+" / فقد h"+i,"Final flow Q"+i+" / head h"+i),
+   fmt(HC.q[i-1],4)+" <small>m³/s · "+fmt(HC.h[i-1],3)+" m</small>"];}).concat([
+  [T("باقي الحلقة Σh النهائي","Final loop residual Σh"),fmt(HC.sumH,5)+" <small>m</small>"],
+  [T("تكرارات وحالة تقارب","Iterations & convergence"),HC.iters.length+" · "+(HC.converged?T("تقارب","converged"):T("لم يتقارب ضمن 60","not converged within 60"))],
+  [T("طلبات عقد من التدفقات الابتدائية B/C/D وتغذية A","Node demands from initial flows B/C/D, supply A"),
+   fmt(HC.demands.B,3)+" / "+fmt(HC.demands.C,3)+" / "+fmt(HC.demands.D,3)+" / "+fmt(HC.demands.supplyA,3)+" <small>m³/s</small>"]]));
+ var neg=[HC.demands.B,HC.demands.C,HC.demands.D].some(function(v){return v<0;});
+ warn("warn3",[].concat(neg?[T("طلب عقدة سالب من تدفقاتك الابتدائية — الاستمرارية محفوظة لكن عقدة تغذّي بدل أن تستهلك؛ راجع الإشارات.","A node demand is negative from your initial flows — continuity holds but a node supplies instead of consuming; check signs.")]:[],
+  !HC.converged?[T("لم يتقارب Hardy–Cross ضمن 60 تكراراً — النتائج غير نهائية.","Hardy–Cross did not converge within 60 iterations — results are not final.")]:[]));
+ $("hcTable").innerHTML="<tr><th>"+T("تكرار","Iter")+"</th><th>Q₁</th><th>Q₂</th><th>Q₃</th><th>Q₄</th><th>Σh [m]</th><th>ΔQ [m³/s]</th></tr>"+
+  HC.iters.map(function(it){return "<tr><td>"+it.iter+"</td>"+it.q.map(function(v){return "<td>"+fmt(v,4)+"</td>";}).join("")+
+   "<td>"+fmt(it.sumH,5)+"</td><td>"+fmt(it.dQ,5)+"</td></tr>";}).join("");
+ if(PU.ok)rows("r4",[[T("تدفق نقطة التشغيل Qop","Operating-point flow Qop"),fmt(PU.Q,4)+" <small>m³/s · "+fmt(PU.Q*1000,1)+" L/s</small>"],
+  [T("رأس نقطة التشغيل Hop","Operating-point head Hop"),fmt(PU.H,2)+" <small>m</small>"],
+  [T("قدرة هيدروليكية","Hydraulic power"),fmt(PU.pHyd,1)+" <small>kW</small>"],
+  [T("قدرة عمود عند الكفاءة المدخلة","Shaft power at entered efficiency"),fmt(PU.pShaft,1)+" <small>kW</small>"],
+  [T("NPSHa مبسّط تعليمياً","Simplified educational NPSHa"),fmt(PU.npsha,2)+" <small>m</small>"],
+  [T("زمن ملء الخزان بصافي المعدل","Tank fill time at net rate"),PU.fillH!==null?fmt(PU.fillH,2)+" <small>h</small>":T("لن يمتلئ أبداً — الدخول لا يتجاوز الخروج","Never fills — inflow does not exceed outflow")],
+  [T("زمن تفريغ الخزان بصافي المعدل","Tank drain time at net rate"),PU.drainH!==null?fmt(PU.drainH,2)+" <small>h</small>":T("لن يفرغ بصافي المعدل الحالي","Does not drain at the current net rate")]]);
+ else rows("r4",[[T("نقطة تشغيل المضخة","Pump operating point"),T("لا تقاطع — رأس الإغلاق H₀ لا يتجاوز الرأس الساكن، فلا توجد نقطة تشغيل","No intersection — shutoff head H₀ does not exceed static head, so no operating point exists")],
+  [T("NPSHa مبسّط تعليمياً","Simplified educational NPSHa"),fmt(PU.npsha,2)+" <small>m</small>"],
+  [T("زمن ملء الخزان بصافي المعدل","Tank fill time at net rate"),PU.fillH!==null?fmt(PU.fillH,2)+" <small>h</small>":T("لن يمتلئ أبداً — الدخول لا يتجاوز الخروج","Never fills — inflow does not exceed outflow")],
+  [T("زمن تفريغ الخزان بصافي المعدل","Tank drain time at net rate"),PU.drainH!==null?fmt(PU.drainH,2)+" <small>h</small>":T("لن يفرغ بصافي المعدل الحالي","Does not drain at the current net rate")]]);
+ warn("warn4",[].concat(PU.npsha<0?[T("NPSHa المبسّط سالب — خطر تكهف تعليمياً، راجع رفع السحب والخسائر.","Simplified NPSHa is negative — educational cavitation risk; check suction lift and losses.")]:[],
+  !PU.ok?[T("لا تقاطع بين منحنى المضخة ومنحنى النظام عند هذه المدخلات.","Pump and system curves do not intersect at these inputs.")]:[]));
+ rows("r5",[[T("حجم الأنبوب","Pipe volume"),fmt(CH.vol,1)+" <small>m³</small>"],
+  [T("زمن بقاء","Residence time"),fmt(CH.tResH,3)+" <small>h · "+fmt(CH.tResMin,1)+" min</small>"],
+  [T("ثابت اضمحلال مصحح حرارة kT تعليمي","Temperature-corrected decay kT (educational)"),fmt(CH.kT,4)+" <small>1/day</small>"],
+  [T("كلور خارج C","Outlet chlorine C"),fmt(CH.cOut,3)+" <small>mg/L</small>"],
+  [T("حاصل CT تعليمي — ليس اعتماد تطهير","Educational CT product — NOT disinfection credit"),fmt(CH.ct,1)+" <small>mg·min/L</small>"],
+  [T("حجم غسل","Flushing volume"),fmt(CH.flushVol,0)+" <small>m³</small>"],
+  [T("تدفق غسل عند السرعة الهدف","Flushing flow at target velocity"),fmt(CH.flushQ,4)+" <small>m³/s</small>"],
+  [T("زمن غسل","Flushing time"),fmt(CH.flushH,2)+" <small>h</small>"]]);
+ warn("warn5",CH.cOut<0.2?[T("كلور خارج أقل من 0.2 ملغ/لتر تعليمياً — راجع الجرعة/زمن البقاء (ليس حداً تنظيمياً هنا).","Outlet chlorine below 0.2 mg/L educationally — check dose/residence (not a regulatory limit here).")]:[]);
+ rows("r6",[[T("جريان كامل Qfull / Vfull","Full flow Qfull / Vfull"),fmt(SW.Qfull,4)+" <small>m³/s · "+fmt(SW.Vfull,3)+" m/s</small>"],
+  [T("زاوية مركزية θ عند d/D المدخلة","Central angle θ at entered d/D"),fmt(SW.pf.theta,3)+" <small>rad</small>"],
+  [T("مساحة / محيط مبلل / نصف قطر هيدروليكي جزئي","Partial area / wetted perimeter / hydraulic radius"),fmt(SW.A,4)+" <small>m² · "+fmt(SW.P,3)+" m · "+fmt(SW.R,4)+" m</small>"],
+  [T("Q/Qfull وV/Vfull عند d/D","Q/Qfull and V/Vfull at d/D"),fmt(SW.pf.qRatio,4)+" / "+fmt(SW.pf.vRatio,4)],
+  [T("تدفق وسرعة جزئيان","Partial flow and velocity"),fmt(SW.Q,4)+" <small>m³/s · "+fmt(SW.V,3)+" m/s</small>"],
+  [T("حل d/D لهدف Q/Qfull بالتنصيف (الجذر الأدنى)","Solved d/D for target Q/Qfull by bisection (lower root)"),
+   SW.sol.ok?fmt(SW.sol.x,4)+(SW.sol.twoRoots?" <small>"+T("(يوجد جذران عند 1 أو بينه و1.076 — اخترنا الأدنى)","(two roots exist at 1 or between 1 and 1.076 — lower root chosen)")+"</small>":"")
+    :T("لا حل — الهدف أعلى من أقصى Q/Qfull≈","No solution — target exceeds max Q/Qfull≈")+fmt(SW.sol.qmax,3)],
+  [T("فحص سرعة تنظيف ذاتي تعليمي","Educational self-cleansing velocity check"),
+   SW.selfCleanOk?T("ناجح — السرعة عند/فوق العتبة المدخلة","Pass — velocity at/above entered threshold"):T("غير ناجح — السرعة تحت العتبة المدخلة","Fail — velocity below entered threshold")]]);
+ warn("warn6",[].concat(!SW.sol.ok?[T("هدف Q/Qfull بلا حل فيزيائي لمجرى دائري — خفّض الهدف أو كبّر القطر.","Target Q/Qfull has no physical solution for a circular sewer — lower the target or enlarge the diameter.")]:[],
+  !SW.selfCleanOk?[T("سرعة جزئية تحت عتبة التنظيف الذاتي التعليمية المدخلة.","Partial velocity is below the entered educational self-cleansing threshold.")]:[]));
+ rows("r7",[[T("تسرّب كلي","Total infiltration"),fmt(LF.inf*1000,1)+" <small>L/s</small>"],
+  [T("ذروة طقس ماطر","Peak wet-weather flow"),fmt(LF.peakWet,4)+" <small>m³/s · "+fmt(LF.peakWet*1000,1)+" L/s</small>"],
+  [T("زمن ملء بئر رطب","Wet-well fill time"),LF.fillS!==undefined?fmt(LF.fillS,1)+" <small>s</small>":T("لا دخول — لا ملء","No inflow — no filling")],
+  [T("زمن تفريغ بئر رطب","Wet-well drain time"),LF.drainS!==undefined?fmt(LF.drainS,1)+" <small>s</small>"+
+    (s.inflowQ===0?" <small>"+T("(تفريغ V/Qpump بلا إعادة ملء)","(drain V/Qpump with no refill)")+"</small>":"")
+    :T("لن يفرغ — المضخة لا تتجاوز الدخول","Never drains — pump does not exceed inflow")],
+  [T("زمن دورة كاملة","Full cycle time"),LF.cycleS!==undefined?fmt(LF.cycleS,1)+" <small>s</small>"
+    :(s.inflowQ===0?T("— لا إعادة ملء (لا دخول)","— no refill (no inflow)"):"—")],
+  [T("بدايات مضخة بالساعة","Pump starts per hour"),LF.starts!==undefined?fmt(LF.starts,2)
+    :(s.inflowQ===0?T("— لا إعادة ملء","— no refill"):"—")]]);
+ warn("warn7",[].concat(s.inflowQ===0&&s.pumpQ>0?[T("لا دخول: زمن التفريغ V/Qpump فقط، وبلا إعادة ملء لا توجد دورة ولا بدايات/ساعة.","No inflow: drain time is V/Qpump only, and with no refill there is no cycle or starts/hour.")]:[],
+  s.pumpQ<=s.inflowQ?[T("سعة المضخة أصغر من الدخول أو تساويه — البئر الرطب لن يفرغ أبداً عند هذا الدخول.","Pump capacity is at or below inflow — the wet well never drains at this inflow.")]:[],
+  LF.starts!==undefined&&LF.starts>15?[T("بدايات مضخة أعلى من 15/ساعة تعليمياً — راجع الحجم العامل.","Pump starts above 15/h educationally — check the working volume.")]:[]));
+ barChart("chartDash",[{label:T("متوسط","Avg"),v:D.qAvgLs,color:"#34d399"},{label:T("أقصى يوم","Max day"),v:D.qMaxLs,color:"#38bdf8"},
+  {label:T("ذروة ساعة","Peak hr"),v:D.qPeakLs,color:"#a78bfa"},{label:T("حريق","Fire"),v:s.fireFlow,color:"#f87171"}],"L/s");
+ var qmaxP=Math.sqrt(Math.max(s.h0,1)/s.aPump)*1.05,pumpPts=[],sysPts=[];
+ for(var i=0;i<=40;i++){var q=qmaxP*i/40;pumpPts.push([q*1000,Math.max(0,s.h0-s.aPump*q*q)]);sysPts.push([q*1000,s.staticH+s.kSys*q*q]);}
+ lineChart("chartPump",[{label:T("منحنى مضخة","Pump curve"),color:"#34d399",pts:pumpPts},
+  {label:T("منحنى نظام","System curve"),color:"#a78bfa",pts:sysPts}],"Q [L/s]","H [m]",
+  PU.ok?[PU.Q*1000,PU.H]:null);
+ var hwPts=[],dwPts=[];
+ for(var j=1;j<=40;j++){var qq=s.q2*2*j/40,vv=qq/P.A,rr=vv*s.d2/s.nu,ff=colebrook(rr,s.epsMm/1000,s.d2);
+  hwPts.push([qq,hwHead(qq,s.l2,s.d2,s.c2)]);dwPts.push([qq,ff*(s.l2/s.d2)*vv*vv/(2*9.81)]);}
+ lineChart("chart2",[{label:"Hazen–Williams",color:"#38bdf8",pts:hwPts},{label:"Darcy–Weisbach",color:"#a78bfa",pts:dwPts}],
+  "Q [m³/s]","hf [m]",[s.q2,P.hfHW]);
+ var swPts=[];for(var k=1;k<=50;k++){var x=k/50;swPts.push([x,partialFlow(x).qRatio]);}
+ lineChart("chart6",[{label:"Q/Qfull",color:"#34d399",pts:swPts}],"d/D","Q/Qfull",[s.depthRatio,SW.pf.qRatio]);
+ $("chartDash").setAttribute("aria-label",T("رسم مكونات الطلب: متوسط ","Demand components chart: average ")+fmt(D.qAvgLs,1)+
+  T(" لتر/ث، أقصى يوم "," L/s, max day ")+fmt(D.qMaxLs,1)+T("، ذروة ساعة "," , peak hour ")+fmt(D.qPeakLs,1)+
+  T("، حريق "," , fire ")+fmt(s.fireFlow,1)+" L/s");
+ $("chartPump").setAttribute("aria-label",PU.ok?T("رسم منحنى المضخة ومنحنى النظام: نقطة تشغيل ","Pump and system curve chart: operating point ")+
+  fmt(PU.Q*1000,1)+" L/s @ "+fmt(PU.H,2)+" m"
+  :T("رسم منحنى المضخة ومنحنى النظام: لا تقاطع، لا نقطة تشغيل","Pump and system curve chart: no intersection, no operating point"));
+ $("chart2").setAttribute("aria-label",T("رسم فقد الرأس مقابل التدفق: عند Q=","Head loss versus flow chart: at Q=")+fmt(s.q2,4)+
+  " m³/s, Hazen–Williams "+fmt(P.hfHW,3)+" m, Darcy–Weisbach "+fmt(P.hfDW,3)+" m");
+ $("chart6").setAttribute("aria-label",T("رسم نسبة التدفق مقابل نسبة العمق: Q/Qfull=","Flow ratio versus depth ratio chart: Q/Qfull=")+
+  fmt(SW.pf.qRatio,4)+T(" عند d/D="," at d/D=")+fmt(s.depthRatio,3)+
+  (SW.sol.ok?T("، حل الهدف d/D="," , solved target d/D=")+fmt(SW.sol.x,4):T("، الهدف بلا حل"," , target has no solution")));}
+function hasNonFinite(o){if(typeof o==="number")return!isFinite(o);
+ if(o&&typeof o==="object"){for(var k in o)if(hasNonFinite(o[k]))return true;}return false;}
+function update(){var s=readState(),bad=validate(s),banner=$("invalidBanner");
+ var badKeys={};bad.forEach(function(f){badKeys[f[0]]=true;});
+ document.querySelectorAll("[data-k]").forEach(function(el){
+  if(badKeys[el.getAttribute("data-k")]){el.setAttribute("aria-invalid","true");
+   el.setAttribute("aria-describedby","invalidBanner");}
+  else{el.removeAttribute("aria-invalid");el.removeAttribute("aria-describedby");}});
+ if(bad.length){banner.textContent="⚠ "+T("مدخلات غير صالحة — النتائج القديمة مُسحت: ","Invalid inputs — stale results cleared: ")+
+   bad.map(function(f){return T(f[1],f[2]);}).join(" · ");
+  banner.classList.add("on");clearResults();
+  logEvent("مدخلات غير صالحة، مُسحت النتائج القديمة.","Invalid inputs; stale results cleared.");return;}
+ var R=compute(s);
+ if(hasNonFinite(R)){clearResults();
+  banner.textContent="⚠ "+T("نتيجة محسوبة غير منتهية (مقام صغير جداً/قرب الصفر) — مُسحت النتائج بدل عرض قيم مضللة؛ كبّر المعدلات القريبة من الصفر.",
+   "A computed result is non-finite (denominator too small/near zero) — results cleared instead of showing misleading values; increase near-zero rates.");
+  banner.classList.add("on");
+  logEvent("نتيجة غير منتهية، مُسحت النتائج.","Non-finite result; results cleared.");return;}
+ banner.textContent="";banner.classList.remove("on");
+ if(exportMsg&&exportMsg.en.indexOf("Fix inputs")>=0)setExportStatus(null);
+ render(s,R);}
+function csvSourceLabel(){if(!csvStats)return T("لا تحليل CSV","no CSV analysis");
+ return csvStats.source==="synthetic"?T("عيّنة اصطناعية SYNTHETIC (بيانات اصطناعية)","SYNTHETIC sample (synthetic data)")
+  :T("ملف مستخدم","user file");}
+function renderCsvStale(){var el=$("csvStale");if(!el)return;
+ var stale=!!csvStats&&$("csvText").value!==csvStats.text;
+ if(stale){el.textContent="⚠ "+T("النص عُدّل بعد آخر تحليل — الإحصاءات المعروضة من التحليل السابق ومصدره المثبّت؛ اضغط «حلّل CSV» لتحديثها.",
+   "Text edited since the last analysis — shown statistics are from the previous analysis with its snapshotted source; press Analyse CSV to update.");
+  el.classList.add("on");}
+ else{el.textContent="";el.classList.remove("on");}}
+function renderCsvWarn(){warn("warn8",csvError?[T("رُفض CSV كله: ","Whole CSV rejected: ")+T(csvError.ar,csvError.en)]:[]);}
+function renderCsv(){var host=$("r8");renderCsvStale();
+ if(!csvStats){rows("r8",[[T("لا تحليل CSV صالح بعد","No valid CSV analysis yet"),"—"]]);clearChart("chart8");
+  $("chart8").setAttribute("aria-label",T("رسم سلسلة الطلب من CSV: لا تحليل صالح","CSV demand series chart: no valid analysis"));return;}
+ var a=csvStats.stats,src=csvStats.source==="synthetic"?T("عيّنة اصطناعية SYNTHETIC","SYNTHETIC sample"):T("ملف مستخدم","User file");
+ rows("r8",[[T("مصدر البيانات","Data source"),src],
+  [T("صفوف وفترة","Rows & span"),a.n+" · "+fmt(a.spanH,2)+" <small>h</small>"],
+  [T("طلب متوسط / ذروة","Average / peak demand"),fmt(a.avgDemand,1)+" / "+fmt(a.peakDemand,1)+" <small>m³/h</small>"],
+  [T("عامل ذروة طلب","Demand peak factor"),a.peakFactor!==null?fmt(a.peakFactor,3):"—"],
+  [T("ضغط أدنى / متوسط","Min / average pressure"),fmt(a.minPressure,1)+" / "+fmt(a.avgPressure,1)+" <small>kPa</small>"],
+  [T("حجم طلب شبه منحرف","Trapezoidal demand volume"),fmt(a.volume,0)+" <small>m³</small>"]]);
+ lineChart("chart8",[{label:T("طلب","Demand")+" m³/h"+(csvStats.source==="synthetic"?" (SYNTHETIC)":""),color:"#38bdf8",
+  pts:csvStats.rows.map(function(r){return[r.t,r.demand];})}],T("الزمن [ساعة]","time [h]"),"m³/h",null);
+ $("chart8").setAttribute("aria-label",T("رسم سلسلة الطلب من CSV (مصدر: ","CSV demand series chart (source: ")+src+
+  T("): طلب متوسط ","): average demand ")+fmt(a.avgDemand,1)+" m³/h"+T("، ذروة "," , peak ")+fmt(a.peakDemand,1)+
+  " m³/h"+T("، ضغط أدنى "," , min pressure ")+fmt(a.minPressure,1)+" kPa");}
+function runCsv(silent){var text=$("csvText").value,res=parseCsv(text);
+ var stats=res.errorAr?null:analyseCsvRows(res.rows);
+ if(res.errorAr||stats.errorAr){var e=res.errorAr?res:stats;
+  csvStats=null;csvError={ar:e.errorAr,en:e.errorEn};renderCsv();renderCsvWarn();
+  if(!silent)logEvent("رُفض CSV: "+e.errorAr,"CSV rejected: "+e.errorEn);return false;}
+ csvError=null;renderCsvWarn();
+ /* snapshot source + analysed text: later textarea edits cannot relabel these stats */
+ csvStats={rows:res.rows,stats:stats,source:csvSource,text:text};renderCsv();
+ if(!silent)logEvent("حُلّل CSV ("+res.rows.length+" صف، مصدر: "+(csvStats.source==="synthetic"?"اصطناعي SYNTHETIC":"مستخدم")+").",
+  "CSV analysed ("+res.rows.length+" rows, source: "+(csvStats.source==="synthetic"?"SYNTHETIC":"user")+").");
+ return true;}
+function flatResults(){var R=lastR,s=lastS,out={lab:"LAB 70",
+  title:T("مختبر هندسة شبكات توزيع المياه وشبكات الصرف الصحي","Water Distribution & Wastewater Collection Networks Engineering Lab"),
+  credit:"المطور مرتضى / Developer Mortada",developer:"MURTAZA",
+  educational_only:T("تعليمي فقط: ليس تصميم شبكة، ليس EPANET/SWMM، ليس مطابقة كود، ليس إنشاء. النماذج المبسّطة موسومة في الصفحة.",
+   "Educational only: not network design, not EPANET/SWMM, not code compliance, not construction. Simplified models labelled in page."),
+  inputs:s,csv_source:csvSourceLabel(),
+  csv:csvStats?csvStats.stats:null};
+ if(R){out.results={future_population:R.demand.pop,avg_demand_Ls:R.demand.qAvgLs,max_day_demand_Ls:R.demand.qMaxLs,
+  peak_hour_demand_Ls:R.demand.qPeakLs,storage_equalization_m3_simplified:R.demand.vEq,storage_fire_m3_user_input:R.demand.vFire,
+  storage_emergency_m3_simplified:R.demand.vEm,storage_total_m3_simplified:R.demand.vTotal,
+  pipe_velocity_ms:R.pipe.V,reynolds:R.pipe.Re,colebrook_f:R.pipe.f,head_loss_hw_m:R.pipe.hfHW,head_loss_dw_m:R.pipe.hfDW,
+  downstream_pressure_kpa_dw:R.pipe.pKpa,hardy_cross_flows_m3s:R.loop.q,hardy_cross_heads_m:R.loop.h,
+  hardy_cross_residual_m:R.loop.sumH,pump_operating_flow_m3s:R.pump.ok?R.pump.Q:null,pump_operating_head_m:R.pump.ok?R.pump.H:null,
+  pump_hydraulic_power_kw:R.pump.ok?R.pump.pHyd:null,pump_shaft_power_kw:R.pump.ok?R.pump.pShaft:null,
+  npsha_m_simplified:R.pump.npsha,tank_fill_h:R.pump.fillH,tank_drain_h:R.pump.drainH,
+  chlorine_outlet_mgL:R.chlor.cOut,ct_mg_min_L_not_disinfection_credit:R.chlor.ct,flushing_volume_m3:R.chlor.flushVol,flushing_time_h:R.chlor.flushH,
+  sewer_full_flow_m3s:R.sewer.Qfull,sewer_full_velocity_ms:R.sewer.Vfull,sewer_q_ratio:R.sewer.pf.qRatio,sewer_v_ratio:R.sewer.pf.vRatio,
+  sewer_solved_depth_ratio_lower_root:R.sewer.sol.ok?R.sewer.sol.x:null,
+  infiltration_m3s:R.lift.inf,peak_wet_weather_m3s:R.lift.peakWet,wet_well_cycle_s:R.lift.cycleS!==undefined?R.lift.cycleS:null,
+  pump_starts_per_hour:R.lift.starts!==undefined?R.lift.starts:null};}
+ return out;}
+function download(name,content,type){var blob=new Blob([content],{type:type}),url=URL.createObjectURL(blob);
+ var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(url);a.remove();},400);}
+function csvCell(v){if(v===null||v===undefined)return"";
+ var str=Array.isArray(v)?v.join(";"):String(v);
+ return /[",\n]/.test(str)?'"'+str.replace(/"/g,'""')+'"':str;}
+var CSV_EXPORT_KEYS={n:"csv_rows_count",avgDemand:"csv_avg_demand_m3h",peakDemand:"csv_peak_demand_m3h",
+ peakFactor:"csv_peak_factor_dimensionless",minPressure:"csv_min_pressure_kpa",
+ avgPressure:"csv_avg_pressure_kpa",volume:"csv_volume_m3",spanH:"csv_span_h"};
+function exportData(kind){if(!lastR){setExportStatus(" صحّح المدخلات قبل التصدير."," Fix inputs before exporting.");return;}
+ var data=flatResults();
+ if(kind==="json")download("lab70-water-sewer-results.json",JSON.stringify(data,null,2),"application/json");
+ else{var lines=[T("المفتاح,القيمة","key,value")];
+  [["lab",data.lab],["title",data.title],["credit",data.credit],["developer",data.developer],
+   ["educational_only",data.educational_only],["csv_source",data.csv_source]
+  ].forEach(function(r){lines.push(r[0]+","+csvCell(r[1]));});
+  Object.keys(data.results).forEach(function(k){lines.push(k+","+csvCell(data.results[k]));});
+  if(data.csv)Object.keys(CSV_EXPORT_KEYS).forEach(function(k){
+   lines.push(CSV_EXPORT_KEYS[k]+","+csvCell(data.csv[k]));});
+  download("lab70-water-sewer-results.csv",lines.join("\n")+"\n","text/csv");}
+ setExportStatus(" صُدّر."," Exported.");
+ logEvent("صُدّرت النتائج "+kind.toUpperCase()+".","Results exported as "+kind.toUpperCase()+".");}
+</script>
+<script>
+"use strict";
+function updateSabBtn(){var open=$("sabPanel").classList.contains("on");
+ $("sabBtn").setAttribute("aria-expanded",open?"true":"false");
+ $("sabBtn").setAttribute("aria-label",open?T("أغلق صابونة AI","Close Sabouna AI"):T("افتح صابونة AI","Open Sabouna AI"));}
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-ar]").forEach(function(el){el.textContent=lang==="ar"?el.getAttribute("data-ar"):el.getAttribute("data-en");});
+ document.querySelectorAll("[data-aria-ar]").forEach(function(el){el.setAttribute("aria-label",lang==="ar"?el.getAttribute("data-aria-ar"):el.getAttribute("data-aria-en"));});
+ $("langBtn").textContent=lang==="ar"?"English":"العربية";
+ $("sabInput").placeholder=T("اسأل صابونة AI عن المختبر…","Ask Sabouna AI about the lab…");
+ $("sabInput").setAttribute("aria-label",T("اسأل صابونة AI عن المختبر","Ask Sabouna AI about the lab"));
+ updateSabBtn();renderQuick();update();renderCsv();renderCsvWarn();renderEventLog();
+ if(exportMsg)$("exportStatus").textContent=T(exportMsg.ar,exportMsg.en);
+ if(reduced)drawHero(0);}
+/* Sabouna AI assistant */
+var sabHistory=[];
+function sabAdd(text,who){var d=document.createElement("div");d.className="msg "+who;d.setAttribute("dir","auto");d.textContent=text;
+ $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=1e9;return d;}
+function isGreeting(t){return /(^|[^\p{L}])(hi|hello)(?=$|[^\p{L}])/iu.test(t)||
+ /(^|\s)(مرحبا|مرحباً|سلام|السلام عليكم)(?=\s|$|[.,!?؟،])/u.test(t);}
+function localAnswer(q){var t=q.toLowerCase(),R=lastR;
+ function has(){for(var i=0;i<arguments.length;i++)if(t.indexOf(arguments[i])>=0)return true;return false;}
+ if(!R)return isGreeting(t)?T("أهلاً! أنا صابونة AI. صحّح مدخلات المختبر أولاً ثم اسألني عن المؤشرات.","Hello! I am Sabouna AI. Fix the lab inputs first, then ask me about the KPIs."):null;
+ if(isGreeting(t)||has("من انت","من أنت","who are you"))
+  return T("أهلاً! أنا صابونة AI، مساعدة LAB 70 لشبكات توزيع المياه والصرف الصحي من المطور مرتضى. اسألني عن الطلب أو الأنابيب أو المضخة أو المجاري أو المؤشرات الحية.",
+   "Hello! I am Sabouna AI, the LAB 70 water-distribution and sewer-networks assistant by Developer Mortada. Ask me about demand, pipes, the pump, sewers or the live KPIs.");
+ if(has("مؤشر","لوحة","kpi","dashboard"))
+  return T("المؤشرات الحية: سكان مستقبليون ","Live KPIs: future population ")+fmt(R.demand.pop,0)+
+   T("، طلب ذروة ساعة "," , peak-hour demand ")+fmt(R.demand.qPeakLs,1)+" L/s"+
+   T("، خزن كلي مبسّط "," , total simplified storage ")+fmt(R.demand.vTotal,0)+" m³"+
+   T("، سرعة أنبوب "," , pipe velocity ")+fmt(R.pipe.V,3)+" m/s"+
+   T("، ضغط أسفل الأنبوب "," , downstream pressure ")+fmt(R.pipe.pKpa,1)+" kPa"+
+   T("، نسبة تدفق مجرى Q/Qfull "," , sewer Q/Qfull ")+fmt(R.sewer.pf.qRatio,3)+".";
+ if(has("طلب","سكان","خزن","حريق","demand","population","storage","fire"))
+  return T("الطلب والخزن المبسّط: سكان مستقبليون ","Demand & simplified storage: future population ")+fmt(R.demand.pop,0)+
+   T("، متوسط "," , average ")+fmt(R.demand.qAvgLs,1)+" L/s"+T("، أقصى يوم "," , max day ")+fmt(R.demand.qMaxLs,1)+" L/s"+
+   T("، ذروة ساعة "," , peak hour ")+fmt(R.demand.qPeakLs,1)+" L/s"+T("، خزن كلي مبسّط "," , total simplified storage ")+
+   fmt(R.demand.vTotal,0)+" m³"+T(" (موازنة "," (equalization ")+fmt(R.demand.vEq,0)+T(" + حريق بإدخال مستخدم "," + user-entered fire ")+
+   fmt(R.demand.vFire,0)+T(" + طوارئ "," + emergency ")+fmt(R.demand.vEm,0)+
+   T("). تحجيم تعليمي مبسّط — ليس معيار تصميم، وتدفق الحريق ليس قيمة كود.","). Simplified educational sizing — not a design standard, and fire flow is not a code value.");
+ if(has("أنبوب","انبوب","هازن","دارسي","احتكاك","ضغط","pipe","hazen","darcy","colebrook","pressure","friction"))
+  return T("الأنبوب: سرعة ","Pipe: velocity ")+fmt(R.pipe.V,3)+" m/s, Re="+fmt(R.pipe.Re,0)+", f="+fmt(R.pipe.f,5)+
+   T("، فقد Hazen–Williams "," , Hazen–Williams loss ")+fmt(R.pipe.hfHW,3)+" m"+
+   T("، فقد Darcy–Weisbach "," , Darcy–Weisbach loss ")+fmt(R.pipe.hfDW,3)+" m"+
+   T("، ضغط أسفل الأنبوب (DW) "," , downstream pressure (DW) ")+fmt(R.pipe.pKpa,1)+" kPa.";
+ if(has("هاردي","حلقة","hardy","loop"))
+  return "Hardy–Cross: Q=["+R.loop.q.map(function(v){return fmt(v,4);}).join(", ")+"] m³/s, Σh="+fmt(R.loop.sumH,5)+" m, "+
+   R.loop.iters.length+T(" تكرار، "," iterations, ")+(R.loop.converged?T("تقارب.","converged."):T("لم يتقارب ضمن 60.","not converged within 60."));
+ if(has("مضخة","خزان مرتفع","npsh","pump","tank"))
+  return R.pump.ok?T("المضخة: نقطة تشغيل ","Pump: operating point ")+fmt(R.pump.Q*1000,1)+" L/s @ "+fmt(R.pump.H,2)+" m"+
+   T("، قدرة عمود "," , shaft power ")+fmt(R.pump.pShaft,1)+" kW, NPSHa "+
+   T("مبسّط ","simplified ")+fmt(R.pump.npsha,2)+" m"+T("، ملء خزان "," , tank fill ")+
+   (R.pump.fillH!==null?fmt(R.pump.fillH,2)+" h":T("لن يمتلئ أبداً","never fills"))+"."
+   :T("لا تقاطع بين منحنى المضخة ومنحنى النظام عند هذه المدخلات — لا نقطة تشغيل. NPSHa المبسّط ","Pump and system curves do not intersect at these inputs — no operating point. Simplified NPSHa ")+fmt(R.pump.npsha,2)+" m.";
+ if(has("كلور","غسل","chlorine","flush","ct"))
+  return T("الكلور: خارج ","Chlorine: outlet ")+fmt(R.chlor.cOut,3)+" mg/L"+T(" بعد زمن بقاء "," after residence ")+
+   fmt(R.chlor.tResH,3)+" h, CT="+fmt(R.chlor.ct,1)+" mg·min/L"+
+   T(" (تعليمي — ليس اعتماد تطهير). حجم غسل "," (educational — NOT disinfection credit). Flushing volume ")+
+   fmt(R.chlor.flushVol,0)+" m³"+T(" في "," in ")+fmt(R.chlor.flushH,2)+" h.";
+ if(has("مجرى","مجاري","صرف","مانينغ","sewer","manning","partial"))
+  return T("المجرى: Qfull=","Sewer: Qfull=")+fmt(R.sewer.Qfull,4)+" m³/s, Vfull="+fmt(R.sewer.Vfull,3)+" m/s, Q/Qfull="+
+   fmt(R.sewer.pf.qRatio,4)+", V/Vfull="+fmt(R.sewer.pf.vRatio,4)+
+   T(" عند d/D المدخلة؛ حل الهدف d/D="," at the entered d/D; solved target d/D=")+
+   (R.sewer.sol.ok?fmt(R.sewer.sol.x,4)+T(" (الجذر الأدنى)."," (lower root)."):T("لا حل فوق أقصى Q/Qfull≈","no solution above max Q/Qfull≈")+fmt(R.sewer.sol.qmax,3)+".");
+ if(has("تسر","دخول","بئر","رفع","infiltration","inflow","wet well","lift","i/i"))
+  return "I/I: "+T("تسرّب ","infiltration ")+fmt(R.lift.inf*1000,1)+" L/s"+T("، ذروة طقس ماطر "," , peak wet-weather ")+
+   fmt(R.lift.peakWet*1000,1)+" L/s"+T("، بدايات مضخة "," , pump starts ")+
+   (R.lift.starts!==undefined?fmt(R.lift.starts,2)+T("/ساعة.","/h.")
+   :(lastS&&lastS.inflowQ===0?T("غير معرفة — لا دخول فلا إعادة ملء (التفريغ V/Qpump فقط).","undefined — no inflow, so no refill (drain V/Qpump only).")
+    :T("غير معرفة — المضخة لا تتجاوز الدخول.","undefined — pump does not exceed inflow.")));
+ if(has("csv","عيّنة","عينة","sample","synthetic","اصطناع"))
+  return csvStats?T("CSV (مصدر: ","CSV (source: ")+(csvStats.source==="synthetic"?T("عيّنة اصطناعية SYNTHETIC","SYNTHETIC sample"):T("ملف مستخدم","user file"))+
+   T("): طلب متوسط ","): average demand ")+fmt(csvStats.stats.avgDemand,1)+" m³/h"+T("، ذروة "," , peak ")+
+   fmt(csvStats.stats.peakDemand,1)+" m³/h"+T("، عامل ذروة "," , peak factor ")+fmt(csvStats.stats.peakFactor,3)+
+   T("، ضغط أدنى "," , min pressure ")+fmt(csvStats.stats.minPressure,1)+" kPa."
+   :T("لا تحليل CSV صالح حالياً — راجع رسالة الرفض في القسم 8.","No valid CSV analysis right now — see the rejection message in section 8.");
+ if(has("حدود","تعليمي","epanet","swmm","كود","limit","educational","code"))
+  return T("تعليمي فقط: ليس تصميم شبكة، ليس EPANET/SWMM، ليس مطابقة كود، ليس إنشاء. الخزن وNPSHa مبسّطان، CT ليس اعتماد تطهير، وعيّنة CSV اصطناعية SYNTHETIC.",
+   "Educational only: not network design, not EPANET/SWMM, not code compliance, not construction. Storage and NPSHa are simplified, CT is not disinfection credit, and the CSV sample is SYNTHETIC.");
+ if(has("استخدام","كيف","use","how"))
+  return T("غيّر أي مدخل في الأقسام 1–7 فتتحدث اللوحة والرسوم فوراً؛ في القسم 8 الصق CSV بالأعمدة time_h,demand_m3h,pressure_kpa ثم حلّل؛ وصدّر CSV/JSON من اللوحة.",
+   "Change any input in sections 1–7 and the dashboard/charts update instantly; in section 8 paste CSV with columns time_h,demand_m3h,pressure_kpa and analyse; export CSV/JSON from the dashboard.");
+ if(has("مطور","مرتضى","developer","mortada","تواصل","contact"))
+  return T("المطور مرتضى / Developer Mortada — Instagram @hd34، ‎+17633422732‎، ‎+447576061496‎.",
+   "Developer Mortada — Instagram @hd34, +17633422732, +447576061496.");
+ return null;}
+function askSabouna(){var inp=$("sabInput"),q=inp.value.trim();if(!q)return;inp.value="";
+ sabAdd(q,"me");sabHistory.push({role:"user",content:q});
+ var local=localAnswer(q);
+ if(local!==null){sabAdd(local,"bot");sabHistory.push({role:"assistant",content:local});return;}
+ var thinking=sabAdd(T("صابونة AI تفكر…","Sabouna AI is thinking…"),"bot");
+ fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({message:q,project:"LAB 70 Water Distribution & Wastewater Collection Networks Engineering Lab",
+   lang:lang,history:sabHistory.slice(-10)})})
+ .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
+ .then(function(res){var reply=res.j&&res.j.reply;
+  if(res.ok&&reply){thinking.textContent=reply;sabHistory.push({role:"assistant",content:reply});}
+  else thinking.textContent=(res.j&&res.j.error)?T("خطأ من خادم صابونة AI: ","Sabouna AI server error: ")+String(res.j.error):
+   T("صابونة AI غير متاحة حالياً للأسئلة العامة — جرّب سؤالاً عن المختبر أو مؤشراته.",
+     "Sabouna AI is currently unavailable for general questions — try a question about the lab or its KPIs.");})
+ .catch(function(){thinking.textContent=
+   T("صابونة AI غير متاحة حالياً للأسئلة العامة — جرّب سؤالاً عن المختبر أو مؤشراته.",
+     "Sabouna AI is currently unavailable for general questions — try a question about the lab or its KPIs.");});}
+function renderQuick(){var qs=[T("المؤشرات الحية","Live KPIs"),T("الطلب والخزن","Demand & storage"),
+  T("المضخة والخزان","Pump & tank"),T("المجاري والجريان الجزئي","Sewer partial flow"),T("حدود النموذج","Model limits")];
+ $("sabQuick").innerHTML="";qs.forEach(function(q){var b=document.createElement("button");b.type="button";b.textContent=q;
+  b.addEventListener("click",function(){$("sabInput").value=q;askSabouna();});$("sabQuick").appendChild(b);});}
+/* Animation v2 living hero + background particles: single rAF, DPR<=1.5, pause when hidden */
+var particles=[],heroVisible=true,rafId=null,mouseX=-999,mouseY=-999;
+function initParticles(){var cv=$("mzCanvas"),w=window.innerWidth,h=window.innerHeight;
+ var n=Math.max(26,Math.min(72,Math.round(w*h/26000)));particles=[];
+ for(var i=0;i<n;i++)particles.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,
+  r:1.2+Math.random()*2.2,c:["#34d399","#38bdf8","#a78bfa"][i%3]});}
+function drawBg(){var cv=$("mzCanvas");if(!cv)return;var dpr=Math.min(window.devicePixelRatio||1,1.5);
+ var w=window.innerWidth,h=window.innerHeight;
+ if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+ var ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ particles.forEach(function(p){var dx=p.x-mouseX,dy=p.y-mouseY,d2=dx*dx+dy*dy;
+  if(d2<120*120&&d2>1){p.x+=dx/Math.sqrt(d2)*.7;p.y+=dy/Math.sqrt(d2)*.7;}
+  p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;
+  ctx.fillStyle=p.c;ctx.globalAlpha=.75;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();ctx.globalAlpha=1;});
+ ctx.strokeStyle="rgba(56,189,248,.16)";ctx.lineWidth=1;
+ for(var i=0;i<particles.length;i++)for(var j=i+1;j<particles.length;j++){
+  var a=particles[i],b=particles[j],dx=a.x-b.x,dy=a.y-b.y;
+  if(dx*dx+dy*dy<110*110){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}}
+function drawHero(t){var cv=$("heroCanvas");if(!cv)return;var s=setupCanvas(cv),ctx=s.ctx,w=s.w,h=s.h;
+ ctx.clearRect(0,0,w,h);var time=(t||0)/1000;
+ /* elevated tank */
+ var tx=w*0.14,ty=h*0.16,tw=Math.min(120,w*0.2),th=h*0.3;
+ var grad=ctx.createLinearGradient(tx,ty,tx,ty+th);grad.addColorStop(0,"rgba(56,189,248,.85)");grad.addColorStop(1,"rgba(52,211,153,.55)");
+ ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(tx+tw/2,ty+th/2,tw/2,th/2,0,0,7);ctx.fill();
+ ctx.strokeStyle="#7dd3fc";ctx.lineWidth=2;ctx.stroke();
+ ctx.strokeStyle="rgba(157,184,214,.8)";ctx.lineWidth=3;
+ [[tx+8,ty+th-6],[tx+tw-8,ty+th-6]].forEach(function(p){ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+(p[0]<tx+tw/2?-8:8),h*0.86);ctx.stroke();});
+ /* water wave in tank */
+ ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=2;ctx.beginPath();
+ for(var x=0;x<=tw;x+=4){var y=ty+th*0.42+Math.sin(x/14+time*2.4)*3;if(x===0)ctx.moveTo(tx+x,y);else ctx.lineTo(tx+x,y);}ctx.stroke();
+ /* pipe network nodes */
+ var nodes=[];for(var r2=0;r2<3;r2++)for(var c2=0;c2<4;c2++)
+  nodes.push([w*(0.42+c2*0.16),h*(0.22+r2*0.24)]);
+ ctx.lineWidth=3;
+ function pipe(a,b,color){ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  var f=(time*0.35+ (a[0]+b[1])/997)%1;
+  ctx.fillStyle="#e0f2fe";ctx.beginPath();ctx.arc(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,3.4,0,7);ctx.fill();}
+ pipe([tx+tw,ty+th/2],nodes[0],"rgba(56,189,248,.75)");
+ for(var i2=0;i2<nodes.length;i2++){var col=i2%3===0?"rgba(52,211,153,.7)":i2%3===1?"rgba(56,189,248,.7)":"rgba(167,139,250,.7)";
+  if(i2%4!==3)pipe(nodes[i2],nodes[i2+1],col);
+  if(i2<8)pipe(nodes[i2],nodes[i2+4],col);}
+ nodes.forEach(function(n,i3){var pulse=5+Math.sin(time*3+i3)*1.6;
+  ctx.fillStyle=["#34d399","#38bdf8","#a78bfa"][i3%3];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=14;
+  ctx.beginPath();ctx.arc(n[0],n[1],pulse,0,7);ctx.fill();ctx.shadowBlur=0;});
+ /* gravity sewer with flowing wave */
+ var sy=h*0.9;ctx.strokeStyle="rgba(251,191,36,.85)";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(w*0.05,sy);ctx.lineTo(w*0.95,sy+h*0.03);ctx.stroke();
+ ctx.strokeStyle="rgba(52,211,153,.9)";ctx.lineWidth=2.4;ctx.beginPath();
+ for(var x2=0;x2<=w*0.9;x2+=6){var y2=sy-4+x2/w*h*0.03+Math.sin(x2/26-time*5)*2.4;
+  if(x2===0)ctx.moveTo(w*0.05+x2,y2);else ctx.lineTo(w*0.05+x2,y2);}ctx.stroke();
+ ctx.fillStyle="#9db8d6";ctx.font="bold 12px sans-serif";
+ ctx.fillText(T("خزان مرتفع","Elevated tank"),tx,ty-8);
+ ctx.fillText(T("شبكة توزيع","Distribution network"),w*0.42,h*0.14);
+ ctx.fillText(T("مجرى صرف بالجاذبية","Gravity sewer"),w*0.62,sy-12);}
+function loop(t){drawBg();if(heroVisible)drawHero(t||0);
+ if(kpiAnim){var p=Math.min(1,(performance.now()-kpiAnim.start)/550),e=1-Math.pow(1-p,3);
+  kpiAnim.targets.forEach(function(tg){tg.el.textContent=tg.to===null?"—":fmt(tg.from+(tg.to-tg.from)*e,tg.dec);});
+  if(p>=1)kpiAnim=null;}
+ rafId=requestAnimationFrame(loop);}
+function startAnim(){if(reduced){drawHero(0);return;}
+ if(rafId===null)rafId=requestAnimationFrame(loop);}
+function moveEyes(cx,cy){var btn=$("sabBtn"),r=btn.getBoundingClientRect();
+ var dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2),d=Math.max(1,Math.hypot(dx,dy));
+ btn.querySelectorAll(".pupil").forEach(function(p){
+  p.style.transform="translate("+(dx/d*3.4)+"px,"+(dy/d*3.4)+"px)";});}
+/* init */
+buildFields();
+$("csvText").value=SAMPLE_CSV;csvSource="synthetic";
+$("langBtn").addEventListener("click",function(){lang=lang==="ar"?"en":"ar";applyLang();
+ logEvent("بُدّلت اللغة إلى العربية.","Language switched to English.");});
+$("expCsv").addEventListener("click",function(){exportData("csv");});
+$("expJson").addEventListener("click",function(){exportData("json");});
+$("csvAnalyse").addEventListener("click",function(){
+ csvSource=$("csvText").value.trim()===SAMPLE_CSV.trim()?"synthetic":"user";runCsv(false);});
+$("csvSample").addEventListener("click",function(){$("csvText").value=SAMPLE_CSV;csvSource="synthetic";runCsv(false);});
+$("csvText").addEventListener("input",function(){renderCsvStale();});
+$("csvFile").addEventListener("change",function(){var f=this.files[0];if(!f)return;
+ var reader=new FileReader();reader.onload=function(){$("csvText").value=String(reader.result||"");
+  csvSource="user";runCsv(false);};reader.readAsText(f);});
+function closeSab(){var p=$("sabPanel");if(!p.classList.contains("on"))return;
+ p.classList.remove("on");updateSabBtn();$("sabBtn").focus();}
+$("sabBtn").addEventListener("click",function(){var p=$("sabPanel");
+ if(p.classList.contains("on")){closeSab();return;}
+ p.classList.add("on");updateSabBtn();
+ if(!$("sabMsgs").children.length)
+  sabAdd(T("أهلاً! أنا صابونة AI. اسألني عن مؤشرات LAB 70 الحية أو أي قسم من أقسامه الثمانية.",
+   "Hello! I am Sabouna AI. Ask me about LAB 70 live KPIs or any of its eight modules."),"bot");
+ $("sabInput").focus();});
+$("sabClose").addEventListener("click",closeSab);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSab();});
+$("sabSend").addEventListener("click",askSabouna);
+$("sabInput").addEventListener("keydown",function(e){if(e.key==="Enter")askSabouna();});
+document.addEventListener("pointermove",function(e){mouseX=e.clientX;mouseY=e.clientY;
+ var glow=$("mzGlow");glow.style.left=mouseX+"px";glow.style.top=mouseY+"px";moveEyes(mouseX,mouseY);});
+document.addEventListener("touchmove",function(e){if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+window.addEventListener("scroll",function(){var max=document.documentElement.scrollHeight-window.innerHeight;
+ $("mzScroll").style.width=(max>0?(window.scrollY/max*100):0)+"%";},{passive:true});
+document.addEventListener("visibilitychange",function(){
+ if(document.hidden){if(rafId!==null){cancelAnimationFrame(rafId);rafId=null;}}
+ else startAnim();});
+if("IntersectionObserver" in window)new IntersectionObserver(function(es){
+ heroVisible=es[0].isIntersecting;},{threshold:0.02}).observe($("heroCanvas"));
+var resizeTimer=null;
+window.addEventListener("resize",function(){clearTimeout(resizeTimer);resizeTimer=setTimeout(function(){
+ initParticles();update();renderCsv();if(reduced)drawHero(0);},180);});
+initParticles();applyLang();runCsv(true);startAnim();
+logEvent("بدأ LAB 70 — 14 مؤشراً حياً، 8 أقسام، عيّنة CSV اصطناعية SYNTHETIC.",
+ "LAB 70 started — 14 live KPIs, 8 modules, SYNTHETIC CSV sample.");
+</script>
+</body>
+</html>

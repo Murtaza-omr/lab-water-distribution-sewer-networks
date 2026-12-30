@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this lab, please cite it as below."
+title: "LAB 70 — Water Distribution & Wastewater Collection Networks Engineering Lab"
+authors:
+  - name: "المطور مرتضى / Developer Mortada"
+    alias: "MURTAZA"
+version: "1.0.0"
+date-released: "2026-12-31"
+url: "https://murtaza-omr.github.io/lab-water-distribution-sewer-networks/"
+repository-code: "https://github.com/Murtaza-omr/lab-water-distribution-sewer-networks"
+license: MIT
+abstract: "Interactive bilingual educational lab: demand/storage, Hazen-Williams and Darcy-Weisbach/Colebrook pipe hydraulics, Hardy-Cross loop, pump/tank, chlorine decay, Manning sewer partial flow, I/I and wet well, strict CSV. Educational only, simplified models labelled, synthetic CSV sample."
